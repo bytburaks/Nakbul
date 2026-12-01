@@ -1,0 +1,202 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#F5F7FA"
+    android:fillViewport="true">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="20dp">
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="Yeni Yük İlanı"
+            android:textColor="#0F2942"
+            android:textSize="26sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:text="Taşınmasını istediğin yükün bilgilerini gir."
+            android:textColor="#68788C"
+            android:textSize="14sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="28dp"
+            android:text="Yük Bilgileri"
+            android:textColor="#0F2942"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/etLoadTitle"
+            android:layout_width="match_parent"
+            android:layout_height="55dp"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_freight_card"
+            android:hint="İlan başlığı"
+            android:padding="14dp"
+            android:singleLine="true"
+            android:textColor="#0F2942"
+            android:textColorHint="#808080"
+            android:textSize="15sp" />
+
+        <AutoCompleteTextView
+            android:id="@+id/etOrigin"
+            android:layout_width="match_parent"
+            android:layout_height="55dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_freight_card"
+            android:hint="Yükün alınacağı tam adres"
+            android:inputType="textPostalAddress"
+            android:completionThreshold="3"
+            android:dropDownHeight="250dp"
+            android:dropDownVerticalOffset="4dp"
+            android:popupBackground="#FFFFFF"
+            android:popupElevation="12dp"
+            android:padding="14dp"
+            android:singleLine="true"
+            android:textColor="#0F2942"
+            android:textColorHint="#808080"
+            android:textSize="14sp" />
+
+        <AutoCompleteTextView
+            android:id="@+id/etDestination"
+            android:layout_width="match_parent"
+            android:layout_height="55dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_freight_card"
+            android:hint="Yükün teslim edileceği tam adres"
+            android:inputType="textPostalAddress"
+            android:completionThreshold="3"
+            android:dropDownHeight="wrap_content"
+            android:padding="14dp"
+            android:singleLine="true"
+            android:textColor="#0F2942"
+            android:textColorHint="#808080"
+            android:textSize="14sp" />
+
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="22dp"
+            android:text="Güzergâh Haritası"
+            android:textColor="#0F2942"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="5dp"
+            android:text="Başlangıç ve varış noktalarını haritada görüntüle."
+            android:textColor="#68788C"
+            android:textSize="13sp" />
+
+        <org.osmdroid.views.MapView
+            android:id="@+id/loadMap"
+            android:layout_width="match_parent"
+            android:layout_height="250dp"
+            android:layout_marginTop="12dp" />
+
+        <TextView
+            android:id="@+id/tvRouteDistance"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_freight_card"
+            android:padding="14dp"
+            android:text="Mesafe hesaplamak için iki adres seçin."
+            android:textColor="#0F2942"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+
+        <EditText
+            android:id="@+id/etCargoType"
+            android:layout_width="match_parent"
+            android:layout_height="55dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_freight_card"
+            android:hint="Yük türü (Örn: Halı, Mobilya)"
+            android:padding="14dp"
+            android:singleLine="true"
+            android:textColor="#0F2942"
+            android:textColorHint="#808080"
+            android:textSize="14sp" />
+
+        <EditText
+            android:id="@+id/etTonnage"
+            android:layout_width="match_parent"
+            android:layout_height="55dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_freight_card"
+            android:hint="Yük ağırlığı (Ton)"
+            android:inputType="numberDecimal"
+            android:padding="14dp"
+            android:singleLine="true"
+            android:textColor="#0F2942"
+            android:textColorHint="#808080"
+            android:textSize="14sp" />
+
+        <EditText
+            android:id="@+id/etVehicleType"
+            android:layout_width="match_parent"
+            android:layout_height="55dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_freight_card"
+            android:hint="Gerekli araç türü (Örn: Tenteli)"
+            android:padding="14dp"
+            android:singleLine="true"
+            android:textColor="#0F2942"
+            android:textColorHint="#808080"
+            android:textSize="14sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="24dp"
+            android:text="Ek Açıklama"
+            android:textColor="#0F2942"
+            android:textSize="18sp"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/etLoadDescription"
+            android:layout_width="match_parent"
+            android:layout_height="110dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_freight_card"
+            android:gravity="top"
+            android:hint="Yükleme, teslimat veya taşıma ile ilgili detaylar..."
+            android:inputType="textMultiLine"
+            android:padding="14dp"
+            android:textColor="#0F2942"
+            android:textColorHint="#808080"
+            android:textSize="14sp" />
+
+        <Button
+            android:id="@+id/btnPublishLoad"
+            android:layout_width="match_parent"
+            android:layout_height="58dp"
+            android:layout_marginTop="28dp"
+            android:layout_marginBottom="25dp"
+            android:backgroundTint="#FF7A00"
+            android:text="İlanı Yayınla"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp"
+            android:textStyle="bold" />
+
+    </LinearLayout>
+
+</ScrollView>

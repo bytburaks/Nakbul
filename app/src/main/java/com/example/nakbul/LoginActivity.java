@@ -51,16 +51,13 @@ public class LoginActivity extends AppCompatActivity {
         btnGoRegister = findViewById(R.id.btnGoRegister);
         tvForgotPassword = findViewById(R.id.tvForgotPassword);
 
-        // Giriş yap
         btnLogin.setOnClickListener(v -> loginUser());
 
-        // Kayıt ol ekranına git
         btnGoRegister.setOnClickListener(v -> {
             startActivity(new Intent(LoginActivity.this,
                     RegisterActivity.class));
         });
 
-        // Şifremi unuttum
         tvForgotPassword.setOnClickListener(v -> resetPassword());
     }
 
@@ -107,20 +104,48 @@ public class LoginActivity extends AppCompatActivity {
                                             return;
                                         }
 
-                                        Toast.makeText(this,
-                                                "Hoş geldin " + name,
-                                                Toast.LENGTH_SHORT).show();
+                                        Intent intent;
 
-                                        Intent intent = new Intent(
-                                                LoginActivity.this,
-                                                MainActivity.class);
+                                        switch (role.trim()) {
+
+                                            case "Şoför":
+                                                intent = new Intent(
+                                                        LoginActivity.this,
+                                                        DriverDashboardActivity.class);
+                                                break;
+                                            case "Nakliye Firması":
+                                                intent = new Intent(
+                                                        LoginActivity.this,
+                                                        CompanyDashboardActivity.class);
+                                                break;
+                                            case "Yük Sahibi":
+                                                intent = new Intent(
+                                                        LoginActivity.this,
+                                                        OwnerDashboardActivity.class);
+                                                break;
+
+
+
+                                            default:
+                                                Toast.makeText(this,
+                                                        "Geçersiz hesap türü: " + role,
+                                                        Toast.LENGTH_LONG).show();
+                                                mAuth.signOut();
+                                                btnLogin.setEnabled(true);
+                                                return;
+                                        }
 
                                         intent.putExtra("userRole", role);
-                                        intent.putExtra("userName", name);
+                                        intent.putExtra("userName",
+                                                name != null ? name : "");
 
                                         intent.setFlags(
                                                 Intent.FLAG_ACTIVITY_NEW_TASK |
                                                         Intent.FLAG_ACTIVITY_CLEAR_TASK);
+
+                                        Toast.makeText(this,
+                                                "Hoş geldin " + name,
+                                                Toast.LENGTH_SHORT).show();
 
                                         startActivity(intent);
                                         finish();

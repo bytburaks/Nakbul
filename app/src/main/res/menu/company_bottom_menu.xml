@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:id="@+id/company_nav_home"
+        android:icon="@drawable/ic_home"
+        android:title="Anasayfa"/>
+    <item
+        android:id="@+id/company_nav_search"
+        android:icon="@drawable/ic_search"
+        android:title="Yük Ara"/>
+    <item
+        android:id="@+id/company_nav_offers"
+        android:icon="@drawable/ic_handshake"
+        android:title="Teklifler"/>
+    <item
+        android:id="@+id/company_nav_profile"
+        android:icon="@drawable/ic_person"
+        android:title="Profil"/>
+</menu>

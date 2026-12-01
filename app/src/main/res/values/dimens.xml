@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="screen_padding">20dp</dimen>
+    <dimen name="card_radius">16dp</dimen>
+    <dimen name="search_height">52dp</dimen>
+    <dimen name="header_height">270dp</dimen>
+    <dimen name="kpi_height">112dp</dimen>
+    <dimen name="bottom_nav_height">64dp</dimen>
+</resources>
