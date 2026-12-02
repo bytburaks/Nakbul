@@ -1,0 +1,19 @@
+Nakbul Gizlilik Politikası
+Yürürlük tarihi [02.12.2026]
+Geliştirici [Harun Orhan]
+İletişim [burakyagizturkmen@hotmail.com]
+
+Bu politika, com.bytburak.nakbul paket adlı Nakbul Android uygulamasında kişisel verilerin nasıl işlendiğini açıklar.
+İşlediğimiz bilgiler
+- Hesap bilgileri. Kayıt sırasında ad, soyad, telefon numarası, e-posta adresi ve seçtiğiniz kullanıcı rolü alınır. Hesap kimliği, kayıt tarihi ve kullanım koşullarını kabul ettiğiniz bilgisi de tutulur. E-posta adresiniz ve parolanız, hesap oluşturma ve oturum açma işlemleri için Firebase Authentication tarafından işlenir.
+- Yük ilanları. İlan başlığı ve açıklaması, yük türü ve tonajı, araç türü, fiyat, kalkış ve varış noktaları, bu noktaların koordinatları, rota mesafesi ve ilan durumu işlenir. İlan, hesabınızla ilişkilendirilir.
+- Teklifler. Teklif tutarı, açıklaması, durumu ve ilgili ilan ile teklif veren ve ilan sahibi hesaplarının kimlikleri işlenir.
+- Harita ve rota bilgileri. Adres aramasında yazdığınız arama metni Photon hizmetine, rota hesaplamasında seçtiğiniz noktaların koordinatları OSRM hizmetine gönderilir. Harita görüntülenirken Stadia Maps’e harita istekleri yapılır. Bu hizmetler istekleri işlerken IP adresi gibi bağlantı bilgilerini alabilir. Uygulama, cihazınızın GPS konumuna erişim izni istemez.
+Verileri neden kullanıyoruz ve kimler görebilir?
+Verileri hesap oluşturmak, oturum açmak, yük ilanlarını göstermek, teklif vermeyi ve yönetmeyi sağlamak, harita göstermek ve rota hesaplamak için kullanıyoruz. İlan bilgileri uygulamadaki ilgili kullanıcılara, teklif bilgileri ise teklifin ilgili taraflarına gösterilir.
+
+Hesap doğrulama için Google Firebase Authentication, profil, ilan ve teklif kayıtları için Cloud Firestore kullanılır. Harita, adres arama ve rota hesaplama istekleri yukarıda belirtilen hizmetlere iletilir. Uygulama bu hizmetlerle HTTPS üzerinden iletişim kurar.
+Saklama ve silme
+Hesap ve profil bilgileri [Hesap Silinene] kadar tutulur. İlan ve teklif kayıtları [Hesap Silinene] kadar tutulur. Hesap silindiğinde ilişkili veriler [Hesap Silinince]  silinir. Yasal yükümlülük nedeniyle tutulması gereken kayıtlar varsa bu kayıtlar [Hesap Silinene] kadar saklanır.
+
+Hesabınızın ve ilişkili verilerinizin silinmesini [Profil] üzerinden talep edebilirsiniz. Verilerinize erişme, yanlış bilgileri düzeltme veya gizlilikle ilgili soru sorma taleplerinizi yukarıdaki e-posta adresine iletebilirsiniz.
