@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<LinearLayout
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="14dp"
+    android:background="@drawable/bg_freight_card"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <TextView
+        android:id="@+id/tvOfferLoadTitle"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:text="Yük ilanı"
+        android:textColor="#0F2942"
+        android:textSize="18sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/tvOfferRoute"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="5dp"
+        android:text="Kayseri → Ankara"
+        android:textColor="#68788C"
+        android:textSize="13sp" />
+
+    <TextView
+        android:id="@+id/tvOfferBidder"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:text="Teklif veren"
+        android:textColor="#0F2942"
+        android:textSize="13sp" />
+
+    <TextView
+        android:id="@+id/tvOfferAmount"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="8dp"
+        android:text="12.500 TL"
+        android:textColor="#FF7A00"
+        android:textSize="22sp"
+        android:textStyle="bold" />
+
+    <TextView
+        android:id="@+id/tvOfferDescription"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="9dp"
+        android:text="Teklif açıklaması"
+        android:textColor="#68788C"
+        android:textSize="14sp" />
+
+    <TextView
+        android:id="@+id/tvOfferStatus"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="12dp"
+        android:background="#FFF2E5"
+        android:padding="7dp"
+        android:text="Bekliyor"
+        android:textColor="#C45E00"
+        android:textSize="12sp"
+        android:textStyle="bold" />
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginTop="14dp"
+        android:orientation="horizontal">
+
+        <Button
+            android:id="@+id/btnRejectOffer"
+            android:layout_width="0dp"
+            android:layout_height="50dp"
+            android:layout_weight="1"
+            android:layout_marginEnd="6dp"
+            android:backgroundTint="#E5E9EE"
+            android:text="Reddet"
+            android:textAllCaps="false"
+            android:textColor="#0F2942"
+            android:textStyle="bold" />
+
+        <Button
+            android:id="@+id/btnAcceptOffer"
+            android:layout_width="0dp"
+            android:layout_height="50dp"
+            android:layout_weight="1"
+            android:layout_marginStart="6dp"
+            android:backgroundTint="#FF7A00"
+            android:text="Kabul Et"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:textStyle="bold" />
+
+    </LinearLayout>
+
+</LinearLayout>

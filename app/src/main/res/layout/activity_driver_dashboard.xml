@@ -44,12 +44,13 @@
                 android:textStyle="bold"/>
 
             <ImageView
+                android:id="@+id/ivDriverNotifications"
                 android:layout_width="36dp"
                 android:layout_height="36dp"
                 android:padding="8dp"
                 android:src="@drawable/ic_notifications"
                 app:tint="@color/white"
-                android:contentDescription="Bildirimler"/>
+                android:contentDescription="Bildirimler" />
 
             <ImageView
                 android:layout_width="36dp"
@@ -232,15 +233,16 @@
         android:id="@+id/rvFreight"
         android:layout_width="0dp"
         android:layout_height="0dp"
+        android:layout_marginTop="10dp"
         android:clipToPadding="false"
         android:paddingStart="20dp"
+        android:paddingTop="4dp"
         android:paddingEnd="20dp"
-        android:paddingTop="12dp"
         android:paddingBottom="12dp"
         app:layout_constraintTop_toBottomOf="@id/loadSectionTitle"
-        app:layout_constraintBottom_toTopOf="@id/bottomNavigation"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"/>
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/bottomNavigation" />
 
     <!-- Alt navigasyon -->
     <com.google.android.material.bottomnavigation.BottomNavigationView

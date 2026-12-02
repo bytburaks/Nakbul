@@ -46,6 +46,15 @@
         <activity
             android:name=".CreateLoadActivity"
             android:exported="false" />
+        <activity
+            android:name=".LoadDetailActivity"
+            android:exported="false" />
+        <activity
+            android:name=".OwnerOffersActivity"
+            android:exported="false" />
+        <activity
+            android:name=".DriverOffersActivity"
+            android:exported="false" />
     </application>
 
 </manifest>

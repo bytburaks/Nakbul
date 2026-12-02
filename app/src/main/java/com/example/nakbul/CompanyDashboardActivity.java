@@ -14,6 +14,7 @@ import com.google.firebase.firestore.ListenerRegistration;
 
 import java.util.ArrayList;
 import java.util.List;
+import android.content.Intent;
 
 public class CompanyDashboardActivity
         extends AppCompatActivity {
@@ -69,12 +70,32 @@ public class CompanyDashboardActivity
 
         freightAdapter = new FreightAdapter(
                 freightList,
-                freight -> Toast.makeText(
-                        this,
-                        freight.getRoute()
-                                + " ilanı seçildi.",
-                        Toast.LENGTH_SHORT
-                ).show()
+                freight -> {
+
+                    if (freight.getDocumentId() == null
+                            || freight.getDocumentId().isEmpty()) {
+
+                        Toast.makeText(
+                                this,
+                                "İlan kimliği bulunamadı.",
+                                Toast.LENGTH_SHORT
+                        ).show();
+
+                        return;
+                    }
+
+                    Intent intent = new Intent(
+                            this,
+                            LoadDetailActivity.class
+                    );
+
+                    intent.putExtra(
+                            LoadDetailActivity.EXTRA_LOAD_ID,
+                            freight.getDocumentId()
+                    );
+
+                    startActivity(intent);
+                }
         );
 
         rvCompanyLoads.setAdapter(freightAdapter);
@@ -94,10 +115,15 @@ public class CompanyDashboardActivity
         }
 
         freightListener = db.collection("loads")
-                .whereEqualTo("status", "Aktif")
                 .addSnapshotListener((snapshot, error) -> {
 
                     if (error != null) {
+
+                        android.util.Log.e(
+                                "NakBulFirestore",
+                                "İlanlar yüklenemedi",
+                                error
+                        );
 
                         Toast.makeText(
                                 this,
@@ -113,26 +139,66 @@ public class CompanyDashboardActivity
                         return;
                     }
 
+                    android.util.Log.d(
+                            "NakBulFirestore",
+                            "Firestore ilan sayısı: "
+                                    + snapshot.size()
+                    );
+
                     freightList.clear();
 
                     for (DocumentSnapshot document
                             : snapshot.getDocuments()) {
 
-                        FreightListing freight =
-                                createFreightFromDocument(
-                                        document
-                                );
+                        try {
 
-                        freightList.add(freight);
+                            String status =
+                                    document.getString("status");
+
+                            /*
+                             * Kapalı, tamamlandı veya iptal edilen
+                             * ilanları listede gösterme.
+                             *
+                             * Eski ilanlarda status alanı yoksa
+                             * ilanı göstermeye devam et.
+                             */
+                            if (status != null
+                                    && !status.equalsIgnoreCase("Aktif")) {
+
+                                continue;
+                            }
+
+                            FreightListing freight =
+                                    createFreightFromDocument(
+                                            document
+                                    );
+
+                            freightList.add(freight);
+
+                        } catch (Exception exception) {
+
+                            android.util.Log.e(
+                                    "NakBulFirestore",
+                                    "İlan okunamadı. Belge: "
+                                            + document.getId(),
+                                    exception
+                            );
+                        }
                     }
 
                     freightAdapter.notifyDataSetChanged();
+
+                    android.util.Log.d(
+                            "NakBulFirestore",
+                            "Gösterilen aktif ilan sayısı: "
+                                    + freightList.size()
+                    );
 
                     if (freightList.isEmpty()) {
 
                         Toast.makeText(
                                 this,
-                                "Henüz aktif yük ilanı bulunmuyor.",
+                                "Gösterilecek aktif ilan bulunamadı.",
                                 Toast.LENGTH_SHORT
                         ).show();
                     }

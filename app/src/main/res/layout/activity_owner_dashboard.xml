@@ -44,12 +44,13 @@
                 android:textStyle="bold"/>
 
             <ImageView
+                android:id="@+id/ivOwnerNotifications"
                 android:layout_width="36dp"
                 android:layout_height="36dp"
                 android:padding="8dp"
                 android:src="@drawable/ic_notifications"
                 app:tint="#FFFFFF"
-                android:contentDescription="Bildirimler"/>
+                android:contentDescription="Bildirimler" />
 
             <ImageView
                 android:layout_width="36dp"

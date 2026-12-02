@@ -1,6 +1,9 @@
 package com.example.nakbul;
 
+import android.content.Intent;
+import android.graphics.Color;
 import android.os.Bundle;
+import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -9,6 +12,7 @@ import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.bottomnavigation.BottomNavigationView;
+import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.ListenerRegistration;
@@ -21,13 +25,20 @@ public class DriverDashboardActivity
 
     private RecyclerView rvFreight;
     private TextView tvWelcome;
+    private TextView tvOfferCount;
+    private ImageView ivDriverNotifications;
+    private BottomNavigationView bottomNavigation;
+
     private FreightAdapter freightAdapter;
 
     private final List<FreightListing> freightList =
             new ArrayList<>();
 
     private FirebaseFirestore db;
+    private FirebaseAuth auth;
+
     private ListenerRegistration freightListener;
+    private ListenerRegistration offersCountListener;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -45,7 +56,20 @@ public class DriverDashboardActivity
                 R.id.rvFreight
         );
 
+        tvOfferCount = findViewById(
+                R.id.tvOfferCount
+        );
+
+        ivDriverNotifications = findViewById(
+                R.id.ivDriverNotifications
+        );
+
+        bottomNavigation = findViewById(
+                R.id.bottomNavigation
+        );
+
         db = FirebaseFirestore.getInstance();
+        auth = FirebaseAuth.getInstance();
 
         String userName =
                 getIntent().getStringExtra("userName");
@@ -60,6 +84,10 @@ public class DriverDashboardActivity
 
         setupFreightList();
         setupBottomNavigation();
+
+        ivDriverNotifications.setOnClickListener(
+                view -> openDriverOffers()
+        );
     }
 
     private void setupFreightList() {
@@ -68,14 +96,36 @@ public class DriverDashboardActivity
                 new LinearLayoutManager(this)
         );
 
+        rvFreight.setHasFixedSize(false);
+
         freightAdapter = new FreightAdapter(
                 freightList,
-                freight -> Toast.makeText(
-                        this,
-                        freight.getRoute()
-                                + " ilanı seçildi.",
-                        Toast.LENGTH_SHORT
-                ).show()
+                freight -> {
+
+                    if (freight.getDocumentId() == null
+                            || freight.getDocumentId().isEmpty()) {
+
+                        Toast.makeText(
+                                this,
+                                "İlan kimliği bulunamadı.",
+                                Toast.LENGTH_SHORT
+                        ).show();
+
+                        return;
+                    }
+
+                    Intent intent = new Intent(
+                            this,
+                            LoadDetailActivity.class
+                    );
+
+                    intent.putExtra(
+                            LoadDetailActivity.EXTRA_LOAD_ID,
+                            freight.getDocumentId()
+                    );
+
+                    startActivity(intent);
+                }
         );
 
         rvFreight.setAdapter(freightAdapter);
@@ -86,6 +136,19 @@ public class DriverDashboardActivity
         super.onStart();
 
         loadActiveFreights();
+        listenDriverOfferCount();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+
+        if (bottomNavigation != null) {
+
+            bottomNavigation.setSelectedItemId(
+                    R.id.nav_home
+            );
+        }
     }
 
     private void loadActiveFreights() {
@@ -95,10 +158,15 @@ public class DriverDashboardActivity
         }
 
         freightListener = db.collection("loads")
-                .whereEqualTo("status", "Aktif")
                 .addSnapshotListener((snapshot, error) -> {
 
                     if (error != null) {
+
+                        android.util.Log.e(
+                                "NakBulFirestore",
+                                "İlanlar yüklenemedi",
+                                error
+                        );
 
                         Toast.makeText(
                                 this,
@@ -114,29 +182,57 @@ public class DriverDashboardActivity
                         return;
                     }
 
+                    android.util.Log.d(
+                            "NakBulFirestore",
+                            "Firestore ilan sayısı: "
+                                    + snapshot.size()
+                    );
+
                     freightList.clear();
 
                     for (DocumentSnapshot document
                             : snapshot.getDocuments()) {
 
-                        FreightListing freight =
-                                createFreightFromDocument(
-                                        document
-                                );
+                        try {
 
-                        freightList.add(freight);
+                            String status =
+                                    document.getString(
+                                            "status"
+                                    );
+
+                            if (status != null
+                                    && !status.equalsIgnoreCase(
+                                    "Aktif"
+                            )) {
+
+                                continue;
+                            }
+
+                            FreightListing freight =
+                                    createFreightFromDocument(
+                                            document
+                                    );
+
+                            freightList.add(freight);
+
+                        } catch (Exception exception) {
+
+                            android.util.Log.e(
+                                    "NakBulFirestore",
+                                    "İlan okunamadı. Belge: "
+                                            + document.getId(),
+                                    exception
+                            );
+                        }
                     }
 
                     freightAdapter.notifyDataSetChanged();
 
-                    if (freightList.isEmpty()) {
-
-                        Toast.makeText(
-                                this,
-                                "Henüz aktif yük ilanı bulunmuyor.",
-                                Toast.LENGTH_SHORT
-                        ).show();
-                    }
+                    android.util.Log.d(
+                            "NakBulFirestore",
+                            "Gösterilen aktif ilan sayısı: "
+                                    + freightList.size()
+                    );
                 });
     }
 
@@ -154,7 +250,9 @@ public class DriverDashboardActivity
                     document.getString("origin");
 
             String destination =
-                    document.getString("destination");
+                    document.getString(
+                            "destination"
+                    );
 
             route = safeText(origin)
                     + " → "
@@ -170,13 +268,19 @@ public class DriverDashboardActivity
                         : "Belirtilmedi";
 
         String vehicleType =
-                document.getString("vehicleType");
+                document.getString(
+                        "vehicleType"
+                );
 
         String cargoType =
-                document.getString("cargoType");
+                document.getString(
+                        "cargoType"
+                );
 
         Double distanceValue =
-                document.getDouble("distanceKm");
+                document.getDouble(
+                        "distanceKm"
+                );
 
         Double minimumPriceValue =
                 document.getDouble(
@@ -215,23 +319,7 @@ public class DriverDashboardActivity
         );
     }
 
-    private String safeText(String value) {
-
-        if (value == null
-                || value.trim().isEmpty()) {
-
-            return "Belirtilmedi";
-        }
-
-        return value;
-    }
-
     private void setupBottomNavigation() {
-
-        BottomNavigationView bottomNavigation =
-                findViewById(
-                        R.id.bottomNavigation
-                );
 
         bottomNavigation.setSelectedItemId(
                 R.id.nav_home
@@ -244,8 +332,9 @@ public class DriverDashboardActivity
 
                     if (id == R.id.nav_home) {
                         return true;
+                    }
 
-                    } else if (id == R.id.nav_search) {
+                    if (id == R.id.nav_search) {
 
                         Toast.makeText(
                                 this,
@@ -254,22 +343,19 @@ public class DriverDashboardActivity
                         ).show();
 
                         return true;
+                    }
 
-                    } else if (id == R.id.nav_offers) {
+                    if (id == R.id.nav_offers) {
 
-                        Toast.makeText(
-                                this,
-                                "Teklifler",
-                                Toast.LENGTH_SHORT
-                        ).show();
-
+                        openDriverOffers();
                         return true;
+                    }
 
-                    } else if (id == R.id.nav_profile) {
+                    if (id == R.id.nav_profile) {
 
                         Toast.makeText(
                                 this,
-                                "Profil",
+                                "Profil ekranı sonraki aşamada eklenecek.",
                                 Toast.LENGTH_SHORT
                         ).show();
 
@@ -281,6 +367,151 @@ public class DriverDashboardActivity
         );
     }
 
+    private void openDriverOffers() {
+
+        Intent intent = new Intent(
+                this,
+                DriverOffersActivity.class
+        );
+
+        startActivity(intent);
+    }
+
+    private void listenDriverOfferCount() {
+
+        if (auth.getCurrentUser() == null) {
+            return;
+        }
+
+        if (offersCountListener != null) {
+            offersCountListener.remove();
+        }
+
+        String bidderId =
+                auth.getCurrentUser().getUid();
+
+        offersCountListener =
+                db.collection("offers")
+                        .whereEqualTo(
+                                "bidderId",
+                                bidderId
+                        )
+                        .addSnapshotListener(
+                                (snapshot, error) -> {
+
+                                    if (error != null) {
+
+                                        android.util.Log.e(
+                                                "NakBulOffers",
+                                                "Teklifler alınamadı",
+                                                error
+                                        );
+
+                                        return;
+                                    }
+
+                                    if (snapshot == null) {
+                                        return;
+                                    }
+
+                                    int totalCount =
+                                            snapshot.size();
+
+                                    int resultCount = 0;
+
+                                    for (DocumentSnapshot document
+                                            : snapshot.getDocuments()) {
+
+                                        String status =
+                                                document.getString(
+                                                        "status"
+                                                );
+
+                                        if ("Kabul Edildi"
+                                                .equalsIgnoreCase(
+                                                        status
+                                                )
+                                                || "Reddedildi"
+                                                .equalsIgnoreCase(
+                                                        status
+                                                )) {
+
+                                            resultCount++;
+                                        }
+                                    }
+
+                                    tvOfferCount.setText(
+                                            String.valueOf(
+                                                    totalCount
+                                            )
+                                    );
+
+                                    updateDriverNotification(
+                                            resultCount
+                                    );
+                                }
+                        );
+    }
+
+    private void updateDriverNotification(
+            int resultCount
+    ) {
+
+        if (resultCount > 0) {
+
+            bottomNavigation
+                    .getOrCreateBadge(
+                            R.id.nav_offers
+                    )
+                    .setNumber(resultCount);
+
+            if (bottomNavigation.getBadge(
+                    R.id.nav_offers
+            ) != null) {
+
+                bottomNavigation
+                        .getBadge(
+                                R.id.nav_offers
+                        )
+                        .setVisible(true);
+            }
+
+            ivDriverNotifications.setColorFilter(
+                    Color.rgb(255, 122, 0)
+            );
+
+            ivDriverNotifications.setContentDescription(
+                    resultCount
+                            + " sonuçlanan teklif var"
+            );
+
+        } else {
+
+            bottomNavigation.removeBadge(
+                    R.id.nav_offers
+            );
+
+            ivDriverNotifications.setColorFilter(
+                    Color.WHITE
+            );
+
+            ivDriverNotifications.setContentDescription(
+                    "Bildirimler"
+            );
+        }
+    }
+
+    private String safeText(String value) {
+
+        if (value == null
+                || value.trim().isEmpty()) {
+
+            return "Belirtilmedi";
+        }
+
+        return value;
+    }
+
     @Override
     protected void onStop() {
         super.onStop();
@@ -288,6 +519,11 @@ public class DriverDashboardActivity
         if (freightListener != null) {
             freightListener.remove();
             freightListener = null;
+        }
+
+        if (offersCountListener != null) {
+            offersCountListener.remove();
+            offersCountListener = null;
         }
     }
 }
