@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+
+<ScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/main"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
@@ -11,129 +14,190 @@
         android:layout_height="wrap_content"
         android:orientation="vertical"
         android:paddingStart="38dp"
-        android:paddingEnd="38dp"
         android:paddingTop="28dp"
+        android:paddingEnd="38dp"
         android:paddingBottom="24dp">
 
-        <!-- Başlık -->
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Nakbul'a Hoşgeldiniz"
-            android:textColor="#FFFFFF"
-            android:textSize="19sp"
+            android:layout_marginBottom="28dp"
             android:fontFamily="@font/poppins"
             android:gravity="center"
-            android:layout_marginBottom="28dp" />
+            android:text="@string/register_welcome"
+            android:textColor="#FFFFFF"
+            android:textSize="19sp" />
 
         <!-- Ad -->
+
         <TextView
             style="@style/RegisterLabel"
-            android:text="Ad" />
+            android:text="@string/name_label" />
 
         <EditText
             android:id="@+id/etName"
             style="@style/RegisterInput"
-            android:hint="Adınızı giriniz"
+            android:autofillHints="name"
+            android:hint="@string/name_hint"
             android:inputType="textPersonName|textCapWords" />
 
         <!-- Soyad -->
+
         <TextView
             style="@style/RegisterLabel"
-            android:text="Soyad" />
+            android:text="@string/surname_label" />
 
         <EditText
             android:id="@+id/etSurname"
             style="@style/RegisterInput"
-            android:hint="Soyadınızı giriniz"
+            android:autofillHints="familyName"
+            android:hint="@string/surname_hint"
             android:inputType="textPersonName|textCapWords" />
 
         <!-- Telefon -->
+
         <TextView
             style="@style/RegisterLabel"
-            android:text="Telefon Numarası" />
+            android:text="@string/phone_label" />
 
-        <EditText
-            android:id="@+id/etPhone"
-            style="@style/RegisterInput"
-            android:hint="05XX XXX XX XX"
-            android:inputType="phone" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="54dp"
+            android:layout_marginBottom="12dp"
+            android:background="#F5F7FA"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:paddingStart="6dp"
+            android:paddingEnd="10dp">
+
+            <com.hbb20.CountryCodePicker
+                android:id="@+id/countryCodePicker"
+                android:layout_width="135dp"
+                android:layout_height="match_parent"
+                android:gravity="center_vertical"
+                android:paddingStart="6dp"
+                android:paddingEnd="4dp"
+                app:ccp_arrowSize="12dp"
+                app:ccp_autoFormatNumber="false"
+                app:ccp_contentColor="#142D4E"
+                app:ccp_defaultLanguage="TURKISH"
+                app:ccp_defaultNameCode="TR"
+                app:ccp_showArrow="true"
+                app:ccp_showFlag="true"
+                app:ccp_showFullName="false"
+                app:ccp_showNameCode="true"
+                app:ccp_showPhoneCode="true"
+                app:ccp_textSize="12sp" />
+
+            <View
+                android:layout_width="1dp"
+                android:layout_height="30dp"
+                android:layout_marginStart="2dp"
+                android:layout_marginEnd="8dp"
+                android:background="#CDD3DB" />
+
+            <EditText
+                android:id="@+id/etPhone"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:autofillHints="phone"
+                android:background="@android:color/transparent"
+                android:digits="0123456789"
+                android:fontFamily="@font/poppins"
+                android:hint="@string/phone_hint"
+                android:inputType="phone"
+                android:paddingStart="4dp"
+                android:paddingEnd="4dp"
+                android:singleLine="true"
+                android:textColor="#142D4E"
+                android:textColorHint="#7C8798"
+                android:textSize="13sp" />
+
+        </LinearLayout>
 
         <!-- E-posta -->
+
         <TextView
             style="@style/RegisterLabel"
-            android:text="E-Posta Adresi" />
+            android:text="@string/email_label" />
 
         <EditText
             android:id="@+id/etEmail"
             style="@style/RegisterInput"
-            android:hint="E-posta adresiniz"
+            android:autofillHints="emailAddress"
+            android:hint="@string/email_hint"
             android:inputType="textEmailAddress" />
 
         <!-- Şifre -->
+
         <TextView
             style="@style/RegisterLabel"
-            android:text="Şifre" />
+            android:text="@string/password_label" />
 
         <EditText
             android:id="@+id/etPassword"
             style="@style/RegisterInput"
-            android:hint="Şifrenizi giriniz"
+            android:autofillHints="newPassword"
+            android:hint="@string/password_hint"
             android:inputType="textPassword" />
 
-        <!-- Şifre Tekrar -->
+        <!-- Şifre tekrarı -->
+
         <TextView
             style="@style/RegisterLabel"
-            android:text="Şifre Tekrar" />
+            android:text="@string/confirm_password_label" />
 
         <EditText
             android:id="@+id/etConfirmPassword"
             style="@style/RegisterInput"
-            android:hint="Şifrenizi tekrar giriniz"
+            android:autofillHints="newPassword"
+            android:hint="@string/confirm_password_hint"
             android:inputType="textPassword" />
 
-        <!-- Hesap Türü -->
+        <!-- Hesap türü -->
+
         <TextView
             style="@style/RegisterLabel"
             android:layout_marginTop="12dp"
             android:layout_marginBottom="8dp"
-            android:text="Hesap Türünüz" />
+            android:text="@string/account_type_label" />
 
         <RadioGroup
             android:id="@+id/rgRole"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="horizontal"
             android:gravity="center"
+            android:orientation="horizontal"
             android:weightSum="3">
 
             <RadioButton
                 android:id="@+id/rbDriver"
                 android:layout_width="0dp"
                 android:layout_height="65dp"
-                android:layout_weight="1"
                 android:layout_marginEnd="12dp"
+                android:layout_weight="1"
                 android:background="#F5F7FA"
                 android:buttonTint="#FF8A00"
+                android:fontFamily="@font/poppins"
                 android:gravity="center"
-                android:text="Şoför"
+                android:text="@string/driver_role"
                 android:textColor="#142D4E"
-                android:textSize="11sp"
-                android:fontFamily="@font/poppins" />
+                android:textSize="11sp" />
 
             <RadioButton
                 android:id="@+id/rbCompany"
                 android:layout_width="0dp"
                 android:layout_height="65dp"
-                android:layout_weight="1"
                 android:layout_marginEnd="12dp"
+                android:layout_weight="1"
                 android:background="#F5F7FA"
                 android:buttonTint="#FF8A00"
+                android:fontFamily="@font/poppins"
                 android:gravity="center"
-                android:text="Nakliye Firması"
+                android:text="@string/company_role"
                 android:textColor="#142D4E"
-                android:textSize="10sp"
-                android:fontFamily="@font/poppins" />
+                android:textSize="11sp" />
 
             <RadioButton
                 android:id="@+id/rbFactory"
@@ -142,38 +206,37 @@
                 android:layout_weight="1"
                 android:background="#F5F7FA"
                 android:buttonTint="#FF8A00"
+                android:fontFamily="@font/poppins"
                 android:gravity="center"
-                android:text="Yük Sahibi"
+                android:text="@string/load_owner_role"
                 android:textColor="#142D4E"
-                android:textSize="10sp"
-                android:fontFamily="@font/poppins" />
+                android:textSize="11sp" />
 
         </RadioGroup>
 
-        <!-- Kullanım koşulları -->
         <CheckBox
             android:id="@+id/cbTerms"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="10dp"
             android:buttonTint="#FFFFFF"
-            android:text="Kullanım koşullarını ve gizlilik politikasını kabul ediyorum."
+            android:fontFamily="@font/poppins"
+            android:text="@string/terms_acceptance"
             android:textColor="#FFFFFF"
-            android:textSize="8sp"
-            android:fontFamily="@font/poppins" />
+            android:textSize="11sp" />
 
-        <!-- Kayıt Ol -->
         <Button
             android:id="@+id/btnCreateAccount"
             android:layout_width="match_parent"
-            android:layout_height="42dp"
-            android:layout_marginTop="12dp"
+            android:layout_height="48dp"
             android:layout_gravity="center"
+            android:layout_marginTop="12dp"
             android:backgroundTint="#FF8A00"
-            android:text="Kayıt Ol"
+            android:fontFamily="@font/poppins"
+            android:text="@string/register_button"
             android:textColor="#FFFFFF"
-            android:textSize="13sp"
-            android:fontFamily="@font/poppins" />
+            android:textSize="13sp" />
 
     </LinearLayout>
+
 </ScrollView>

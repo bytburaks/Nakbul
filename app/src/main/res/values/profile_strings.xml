@@ -1,0 +1,20 @@
+<resources>
+    <string name="profile_title">Profil</string>
+    <string name="profile_back">Geri</string>
+    <string name="profile_name">Ad soyad</string>
+    <string name="profile_email">E-posta</string>
+    <string name="profile_phone">Telefon</string>
+    <string name="profile_role">Hesap türü</string>
+    <string name="profile_empty">—</string>
+    <string name="profile_load_error">Profil bilgileri yüklenemedi.</string>
+    <string name="profile_missing">Profil kaydı bulunamadı. Hesap silme işlemini bu ekrandan tamamlayabilirsiniz.</string>
+    <string name="profile_delete">Hesabımı sil</string>
+    <string name="profile_delete_warning">Hesabınız, profiliniz, ilanlarınız ve teklif kayıtlarınız silinecek. İşlem geri alınamaz. Onaylamak için şifrenizi girin.</string>
+    <string name="profile_password">Şifre</string>
+    <string name="profile_password_required">Şifrenizi girin.</string>
+    <string name="profile_cancel">Vazgeç</string>
+    <string name="profile_deleting">Hesap siliniyor…</string>
+    <string name="profile_deleted">Hesabınız silindi.</string>
+    <string name="profile_reauth_error">Kimliğiniz doğrulanamadı. Şifrenizi ve bağlantınızı kontrol edip tekrar deneyin.</string>
+    <string name="profile_delete_error">Silme işlemi tamamlanamadı. Bazı kayıtlar silinmiş olabilir. İşlemi tekrar deneyebilirsiniz.</string>
+</resources>

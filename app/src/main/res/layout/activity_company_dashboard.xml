@@ -52,12 +52,13 @@
                 android:contentDescription="Bildirimler"/>
 
             <ImageView
+                android:id="@+id/openProfile"
                 android:layout_width="36dp"
                 android:layout_height="36dp"
                 android:padding="8dp"
                 android:src="@drawable/ic_person"
                 app:tint="#FFFFFF"
-                android:contentDescription="Profil"/>
+                android:contentDescription="@string/profile_title"/>
         </LinearLayout>
 
         <TextView

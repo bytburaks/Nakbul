@@ -8,8 +8,8 @@
             <InsightsFilterSettings>
               <option name="connection">
                 <ConnectionSetting>
-                  <option name="appId" value="com.example.nakbul" />
-                  <option name="mobileSdkAppId" value="1:415577484751:android:b248ba4ddf9a9ddf5136ba" />
+                  <option name="appId" value="com.bytburak.nakbul" />
+                  <option name="mobileSdkAppId" value="1:415577484751:android:3e976b313bcce4795136ba" />
                   <option name="projectId" value="nakbul-a18e4" />
                   <option name="projectNumber" value="415577484751" />
                 </ConnectionSetting>
