@@ -1,19 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <menu xmlns:android="http://schemas.android.com/apk/res/android">
-    <item
-        android:id="@+id/owner_nav_home"
-        android:icon="@drawable/ic_home"
-        android:title="Anasayfa"/>
-    <item
-        android:id="@+id/owner_nav_create"
-        android:icon="@drawable/ic_document"
-        android:title="İlanlarım"/>
-    <item
-        android:id="@+id/owner_nav_offers"
-        android:icon="@drawable/ic_handshake"
-        android:title="Teklifler"/>
-    <item
-        android:id="@+id/owner_nav_profile"
-        android:icon="@drawable/ic_person"
-        android:title="Profil"/>
+    <item android:id="@+id/owner_nav_home" android:icon="@drawable/ic_home" android:title="Anasayfa"/>
+    <item android:id="@+id/owner_nav_create" android:icon="@drawable/ic_document" android:title="İlan Ver"/>
+    <item android:id="@+id/owner_nav_offers" android:icon="@drawable/ic_handshake" android:title="Teklifler"/>
+    <item android:id="@+id/owner_nav_profile" android:icon="@drawable/ic_person" android:title="Profil"/>
 </menu>

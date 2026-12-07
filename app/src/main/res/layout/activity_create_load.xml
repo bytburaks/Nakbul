@@ -149,6 +149,21 @@
             android:textSize="14sp" />
 
         <EditText
+            android:id="@+id/etPalletCount"
+            android:layout_width="match_parent"
+            android:layout_height="55dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_freight_card"
+            android:hint="Palet sayısı"
+            android:inputType="number"
+            android:maxLength="3"
+            android:padding="14dp"
+            android:singleLine="true"
+            android:textColor="#0F2942"
+            android:textColorHint="#808080"
+            android:textSize="14sp" />
+
+        <EditText
             android:id="@+id/etVehicleType"
             android:layout_width="match_parent"
             android:layout_height="55dp"

@@ -49,6 +49,7 @@ public class CreateLoadActivity extends AppCompatActivity {
     private AutoCompleteTextView etDestination;
     private EditText etCargoType;
     private EditText etTonnage;
+    private EditText etPalletCount;
     private EditText etVehicleType;
     private EditText etLoadDescription;
     private Button btnPublishLoad;
@@ -126,6 +127,7 @@ public class CreateLoadActivity extends AppCompatActivity {
         etDestination = findViewById(R.id.etDestination);
         etCargoType = findViewById(R.id.etCargoType);
         etTonnage = findViewById(R.id.etTonnage);
+        etPalletCount = findViewById(R.id.etPalletCount);
         etVehicleType = findViewById(R.id.etVehicleType);
         etLoadDescription = findViewById(R.id.etLoadDescription);
         btnPublishLoad = findViewById(R.id.btnPublishLoad);
@@ -873,6 +875,9 @@ public class CreateLoadActivity extends AppCompatActivity {
         String tonnageText =
                 etTonnage.getText().toString().trim();
 
+        String palletCountText =
+                etPalletCount.getText().toString().trim();
+
         String vehicleType =
                 etVehicleType.getText().toString().trim();
 
@@ -887,6 +892,7 @@ public class CreateLoadActivity extends AppCompatActivity {
                 || destination.isEmpty()
                 || cargoType.isEmpty()
                 || tonnageText.isEmpty()
+                || palletCountText.isEmpty()
                 || vehicleType.isEmpty()) {
 
             Toast.makeText(
@@ -937,6 +943,20 @@ public class CreateLoadActivity extends AppCompatActivity {
             return;
         }
 
+        int palletCount;
+
+        try {
+            palletCount = Integer.parseInt(palletCountText);
+
+            if (palletCount <= 0) {
+                etPalletCount.setError("Palet sayısı sıfırdan büyük olmalı.");
+                return;
+            }
+        } catch (NumberFormatException exception) {
+            etPalletCount.setError("Geçerli bir palet sayısı gir.");
+            return;
+        }
+
         if (auth.getCurrentUser() == null) {
 
             Toast.makeText(
@@ -954,6 +974,7 @@ public class CreateLoadActivity extends AppCompatActivity {
         );
 
         double finalTonnage = tonnage;
+        int finalPalletCount = palletCount;
 
         AddressSuggestion originPoint =
                 selectedOrigin;
@@ -1001,6 +1022,7 @@ public class CreateLoadActivity extends AppCompatActivity {
                         destination,
                         cargoType,
                         finalTonnage,
+                        finalPalletCount,
                         vehicleType,
                         description,
                         distanceKm,
@@ -1217,6 +1239,7 @@ public class CreateLoadActivity extends AppCompatActivity {
             String destination,
             String cargoType,
             double tonnage,
+            int palletCount,
             String vehicleType,
             String description,
             double distanceKm,
@@ -1305,6 +1328,7 @@ public class CreateLoadActivity extends AppCompatActivity {
         load.put("distanceKm", distanceKm);
         load.put("cargoType", cargoType);
         load.put("tonnage", tonnage);
+        load.put("palletCount", palletCount);
         load.put("vehicleType", vehicleType);
         load.put("description", description);
         load.put(

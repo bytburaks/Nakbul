@@ -3,6 +3,8 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
 
     <application
         android:allowBackup="true"
@@ -17,48 +19,23 @@
             android:name="preloaded_fonts"
             android:resource="@array/preloaded_fonts" />
 
-        <activity
-            android:name=".MainActivity"
-            android:exported="true">
+        <activity android:name=".MainActivity" android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
-
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity
-            android:name=".ProfileActivity"
-            android:exported="false" />
-
-        <activity
-            android:name=".LoginActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".RegisterActivity"
-            android:exported="false"
-            android:windowSoftInputMode="adjustResize" />
-        <activity
-            android:name=".DriverDashboardActivity"
-            android:exported="false" />
-        <activity
-            android:name=".CompanyDashboardActivity"
-            android:exported="false" />
-        <activity
-            android:name=".OwnerDashboardActivity"
-            android:exported="false" />
-        <activity
-            android:name=".CreateLoadActivity"
-            android:exported="false" />
-        <activity
-            android:name=".LoadDetailActivity"
-            android:exported="false" />
-        <activity
-            android:name=".OwnerOffersActivity"
-            android:exported="false" />
-        <activity
-            android:name=".DriverOffersActivity"
-            android:exported="false" />
+        <activity android:name=".ProfileActivity" android:exported="false" />
+        <activity android:name=".LoginActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".RegisterActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".DriverDashboardActivity" android:exported="false" />
+        <activity android:name=".CompanyDashboardActivity" android:exported="false" />
+        <activity android:name=".OwnerDashboardActivity" android:exported="false" />
+        <activity android:name=".CreateLoadActivity" android:exported="false" />
+        <activity android:name=".LoadDetailActivity" android:exported="false" />
+        <activity android:name=".OwnerOffersActivity" android:exported="false" />
+        <activity android:name=".DriverOffersActivity" android:exported="false" />
+        <activity android:name=".LoadSearchActivity" android:exported="false" />
     </application>
 
 </manifest>

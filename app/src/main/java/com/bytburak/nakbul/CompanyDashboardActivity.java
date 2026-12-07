@@ -30,6 +30,7 @@ public class CompanyDashboardActivity
 
     private FirebaseFirestore db;
     private ListenerRegistration freightListener;
+    private BottomNavigationView navigation;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -63,14 +64,32 @@ public class CompanyDashboardActivity
             );
         }
 
-        BottomNavigationView navigation = findViewById(R.id.companyBottomNav);
+        navigation = findViewById(R.id.companyBottomNav);
+        navigation.setSelectedItemId(R.id.company_nav_home);
         navigation.setOnItemSelectedListener(item -> {
-            if (item.getItemId() == R.id.company_nav_profile) {
+            int id = item.getItemId();
+            if (id == R.id.company_nav_home) return true;
+            if (id == R.id.company_nav_search) {
+                startActivity(new Intent(this, LoadSearchActivity.class));
+                return false;
+            }
+            if (id == R.id.company_nav_offers) {
+                startActivity(new Intent(this, DriverOffersActivity.class));
+                return false;
+            }
+            if (id == R.id.company_nav_profile) {
                 startActivity(new Intent(this, ProfileActivity.class));
+                return false;
             }
             return false;
         });
         setupCompanyLoads();
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (navigation != null) navigation.setSelectedItemId(R.id.company_nav_home);
     }
 
     private void setupCompanyLoads() {
