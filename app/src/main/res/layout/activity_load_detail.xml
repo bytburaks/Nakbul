@@ -238,6 +238,20 @@
             android:textSize="16sp"
             android:textStyle="bold" />
 
+        <Button
+            android:id="@+id/btnTrackTransport"
+            android:layout_width="match_parent"
+            android:layout_height="58dp"
+            android:layout_marginTop="-15dp"
+            android:layout_marginBottom="25dp"
+            android:backgroundTint="#0F6CBD"
+            android:text="Taşımayı Takip Et"
+            android:textAllCaps="false"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp"
+            android:textStyle="bold"
+            android:visibility="gone" />
+
     </LinearLayout>
 
 </ScrollView>

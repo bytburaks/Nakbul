@@ -1,5 +1,6 @@
 package com.bytburak.nakbul;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -50,6 +51,7 @@ public class LoadDetailActivity extends AppCompatActivity {
 
     private ProgressBar progressDetail;
     private Button btnMakeOffer;
+    private Button btnTrackTransport;
     private MapView detailMap;
 
     private FirebaseFirestore db;
@@ -61,6 +63,7 @@ public class LoadDetailActivity extends AppCompatActivity {
 
     private FirebaseAuth auth;
     private String loadOwnerId;
+    private String acceptedBidderId;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -115,6 +118,13 @@ public class LoadDetailActivity extends AppCompatActivity {
         btnMakeOffer = findViewById(
                 R.id.btnMakeOffer
         );
+
+        btnTrackTransport = findViewById(R.id.btnTrackTransport);
+        btnTrackTransport.setOnClickListener(view -> {
+            Intent intent = new Intent(this, TransportTrackingActivity.class);
+            intent.putExtra(TransportTrackingActivity.EXTRA_LOAD_ID, loadId);
+            startActivity(intent);
+        });
 
         detailMap = findViewById(
                 R.id.detailMap
@@ -246,6 +256,8 @@ public class LoadDetailActivity extends AppCompatActivity {
         loadOwnerId = document.getString(
                 "ownerId"
         );
+
+        acceptedBidderId = document.getString("acceptedBidderId");
 
         String title = safeText(
                 document.getString("title")
@@ -382,6 +394,22 @@ public class LoadDetailActivity extends AppCompatActivity {
         );
 
         updateOfferButton();
+        updateTrackingButton(status);
+    }
+
+    private void updateTrackingButton(String loadStatus) {
+        if (auth.getCurrentUser() == null) {
+            btnTrackTransport.setVisibility(View.GONE);
+            return;
+        }
+        String uid = auth.getCurrentUser().getUid();
+        boolean participant = uid.equals(loadOwnerId)
+                || (acceptedBidderId != null && uid.equals(acceptedBidderId));
+        boolean trackingStatus = "Taşıyıcı Bulundu".equalsIgnoreCase(loadStatus)
+                || "Yük Alındı".equalsIgnoreCase(loadStatus)
+                || "Yolda".equalsIgnoreCase(loadStatus)
+                || "Teslim Edildi".equalsIgnoreCase(loadStatus);
+        btnTrackTransport.setVisibility(participant && trackingStatus ? View.VISIBLE : View.GONE);
     }
 
     private void showLocationsOnMap(

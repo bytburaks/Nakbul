@@ -68,6 +68,16 @@
             android:textColorHint="#808080"
             android:textSize="14sp" />
 
+        <LinearLayout
+            android:id="@+id/originSuggestionContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:background="#FFFFFF"
+            android:elevation="10dp"
+            android:orientation="vertical"
+            android:visibility="gone" />
+
         <AutoCompleteTextView
             android:id="@+id/etDestination"
             android:layout_width="match_parent"
@@ -77,12 +87,25 @@
             android:hint="Yükün teslim edileceği tam adres"
             android:inputType="textPostalAddress"
             android:completionThreshold="3"
-            android:dropDownHeight="wrap_content"
+            android:dropDownHeight="250dp"
+            android:dropDownVerticalOffset="4dp"
+            android:popupBackground="#FFFFFF"
+            android:popupElevation="12dp"
             android:padding="14dp"
             android:singleLine="true"
             android:textColor="#0F2942"
             android:textColorHint="#808080"
             android:textSize="14sp" />
+
+        <LinearLayout
+            android:id="@+id/destinationSuggestionContainer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:background="#FFFFFF"
+            android:elevation="10dp"
+            android:orientation="vertical"
+            android:visibility="gone" />
 
 
         <TextView

@@ -112,9 +112,8 @@ public class OwnerDashboardActivity
                     }
 
                     if (id == R.id.owner_nav_create) {
-
-                        openCreateLoadScreen();
-                        return true;
+                        startActivity(new Intent(this, OwnerLoadsActivity.class));
+                        return false;
                     }
 
                     if (id == R.id.owner_nav_offers) {

@@ -5,11 +5,14 @@ import android.os.Handler;
 import android.os.Looper;
 import android.text.Editable;
 import android.text.TextWatcher;
+import android.widget.Filter;
 import android.widget.ArrayAdapter;
 import android.widget.AutoCompleteTextView;
 import android.widget.Button;
 import android.widget.EditText;
+import android.widget.LinearLayout;
 import android.widget.Toast;
+import android.view.View;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -37,8 +40,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 import androidx.core.content.ContextCompat;
 import android.widget.TextView;
 
@@ -47,6 +52,8 @@ public class CreateLoadActivity extends AppCompatActivity {
     private EditText etLoadTitle;
     private AutoCompleteTextView etOrigin;
     private AutoCompleteTextView etDestination;
+    private LinearLayout originSuggestionContainer;
+    private LinearLayout destinationSuggestionContainer;
     private EditText etCargoType;
     private EditText etTonnage;
     private EditText etPalletCount;
@@ -67,7 +74,7 @@ public class CreateLoadActivity extends AppCompatActivity {
     private Double calculatedDistanceKm;
 
     private final ExecutorService executor =
-            Executors.newSingleThreadExecutor();
+            Executors.newFixedThreadPool(2);
 
     private final Handler handler =
             new Handler(Looper.getMainLooper());
@@ -89,6 +96,11 @@ public class CreateLoadActivity extends AppCompatActivity {
 
     private Runnable originSearchRunnable;
     private Runnable destinationSearchRunnable;
+    private Future<?> originSearchFuture;
+    private Future<?> destinationSearchFuture;
+
+    private final Map<String, List<AddressSuggestion>> addressCache =
+            new ConcurrentHashMap<>();
     private boolean selectingOrigin = false;
     private boolean selectingDestination = false;
 
@@ -109,6 +121,51 @@ public class CreateLoadActivity extends AppCompatActivity {
         }
     }
 
+    /**
+     * Photon sonuclarini AutoCompleteTextView'in tekrar filtreleyip
+     * gizlemesini engeller. Sunucudan gelen listenin tamami gosterilir.
+     */
+    private static class AddressSuggestionAdapter
+            extends ArrayAdapter<String> {
+
+        private final List<String> suggestions;
+
+        AddressSuggestionAdapter(
+                android.content.Context context,
+                List<String> suggestions
+        ) {
+            super(
+                    context,
+                    R.layout.item_address_suggestion,
+                    suggestions
+            );
+            this.suggestions = suggestions;
+        }
+
+        @Override
+        public Filter getFilter() {
+            return new Filter() {
+                @Override
+                protected FilterResults performFiltering(
+                        CharSequence constraint
+                ) {
+                    FilterResults results = new FilterResults();
+                    results.values = suggestions;
+                    results.count = suggestions.size();
+                    return results;
+                }
+
+                @Override
+                protected void publishResults(
+                        CharSequence constraint,
+                        FilterResults results
+                ) {
+                    notifyDataSetChanged();
+                }
+            };
+        }
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -125,6 +182,12 @@ public class CreateLoadActivity extends AppCompatActivity {
         etLoadTitle = findViewById(R.id.etLoadTitle);
         etOrigin = findViewById(R.id.etOrigin);
         etDestination = findViewById(R.id.etDestination);
+        originSuggestionContainer = findViewById(
+                R.id.originSuggestionContainer
+        );
+        destinationSuggestionContainer = findViewById(
+                R.id.destinationSuggestionContainer
+        );
         etCargoType = findViewById(R.id.etCargoType);
         etTonnage = findViewById(R.id.etTonnage);
         etPalletCount = findViewById(R.id.etPalletCount);
@@ -493,6 +556,14 @@ public class CreateLoadActivity extends AppCompatActivity {
             handler.removeCallbacks(oldRunnable);
         }
 
+        Future<?> oldFuture = isOrigin
+                ? originSearchFuture
+                : destinationSearchFuture;
+
+        if (oldFuture != null && !oldFuture.isDone()) {
+            oldFuture.cancel(true);
+        }
+
         int requestId;
 
         if (isOrigin) {
@@ -507,8 +578,14 @@ public class CreateLoadActivity extends AppCompatActivity {
             return;
         }
 
-        Runnable newRunnable = () ->
-                executor.execute(() -> {
+        showAddressStatus(
+                isOrigin,
+                "Adres aranıyor...",
+                "#68788C"
+        );
+
+        Runnable newRunnable = () -> {
+            Future<?> newFuture = executor.submit(() -> {
 
                     List<AddressSuggestion> results =
                             getAddressSuggestions(query);
@@ -522,13 +599,20 @@ public class CreateLoadActivity extends AppCompatActivity {
                     );
                 });
 
+            if (isOrigin) {
+                originSearchFuture = newFuture;
+            } else {
+                destinationSearchFuture = newFuture;
+            }
+        };
+
         if (isOrigin) {
             originSearchRunnable = newRunnable;
         } else {
             destinationSearchRunnable = newRunnable;
         }
 
-        handler.postDelayed(newRunnable, 600);
+        handler.postDelayed(newRunnable, 900);
     }
 
     private void showAddressSuggestions(
@@ -567,8 +651,15 @@ public class CreateLoadActivity extends AppCompatActivity {
         suggestionList.clear();
         suggestionList.addAll(results);
 
+        renderInlineSuggestions(results, isOrigin);
+
         if (results.isEmpty()) {
             addressView.dismissDropDown();
+            showAddressStatus(
+                    isOrigin,
+                    "Adres bulunamadı. İnternet bağlantısını kontrol edin.",
+                    "#C62828"
+            );
             return;
         }
 
@@ -579,9 +670,8 @@ public class CreateLoadActivity extends AppCompatActivity {
         }
 
         ArrayAdapter<String> newAdapter =
-                new ArrayAdapter<>(
+                new AddressSuggestionAdapter(
                         this,
-                        R.layout.item_address_suggestion,
                         labels
                 );
 
@@ -608,12 +698,108 @@ public class CreateLoadActivity extends AppCompatActivity {
 
             if (!isFinishing()
                     && !isDestroyed()
+                    && addressView.hasFocus()
                     && newAdapter.getCount() > 0) {
 
                 addressView.showDropDown();
             }
 
         }, 100);
+    }
+
+    private void renderInlineSuggestions(
+            List<AddressSuggestion> results,
+            boolean isOrigin
+    ) {
+        LinearLayout container = isOrigin
+                ? originSuggestionContainer
+                : destinationSuggestionContainer;
+
+        container.removeAllViews();
+
+        if (results.isEmpty()) {
+            container.setVisibility(View.GONE);
+            return;
+        }
+
+        int horizontalPadding = (int) (14 * getResources()
+                .getDisplayMetrics().density);
+        int verticalPadding = (int) (12 * getResources()
+                .getDisplayMetrics().density);
+
+        for (AddressSuggestion suggestion : results) {
+            TextView row = new TextView(this);
+            row.setText(suggestion.address);
+            row.setTextColor(android.graphics.Color.parseColor("#0F2942"));
+            row.setTextSize(14);
+            row.setBackgroundColor(android.graphics.Color.WHITE);
+            row.setPadding(
+                    horizontalPadding,
+                    verticalPadding,
+                    horizontalPadding,
+                    verticalPadding
+            );
+
+            row.setOnClickListener(view -> {
+                if (isOrigin) {
+                    originRequestId++;
+                    selectingOrigin = true;
+                    etOrigin.setText(suggestion.address, false);
+                    etOrigin.setSelection(etOrigin.length());
+                    selectingOrigin = false;
+                    selectedOrigin = suggestion;
+                    etOrigin.dismissDropDown();
+                } else {
+                    destinationRequestId++;
+                    selectingDestination = true;
+                    etDestination.setText(suggestion.address, false);
+                    etDestination.setSelection(etDestination.length());
+                    selectingDestination = false;
+                    selectedDestination = suggestion;
+                    etDestination.dismissDropDown();
+                }
+
+                container.removeAllViews();
+                container.setVisibility(View.GONE);
+                updateMapMarkers();
+                calculateAndShowDistance();
+            });
+
+            container.addView(row, new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT
+            ));
+        }
+
+        container.setVisibility(View.VISIBLE);
+        container.bringToFront();
+    }
+
+    private void showAddressStatus(
+            boolean isOrigin,
+            String message,
+            String color
+    ) {
+        LinearLayout container = isOrigin
+                ? originSuggestionContainer
+                : destinationSuggestionContainer;
+
+        container.removeAllViews();
+
+        TextView statusView = new TextView(this);
+        statusView.setText(message);
+        statusView.setTextColor(
+                android.graphics.Color.parseColor(color)
+        );
+        statusView.setTextSize(13);
+
+        int padding = (int) (12 * getResources()
+                .getDisplayMetrics().density);
+        statusView.setPadding(padding, padding, padding, padding);
+        statusView.setBackgroundColor(android.graphics.Color.WHITE);
+
+        container.addView(statusView);
+        container.setVisibility(View.VISIBLE);
     }
 
     private void clearAddressSuggestions(
@@ -639,6 +825,12 @@ public class CreateLoadActivity extends AppCompatActivity {
         adapter.clear();
         adapter.notifyDataSetChanged();
         addressView.dismissDropDown();
+
+        LinearLayout container = isOrigin
+                ? originSuggestionContainer
+                : destinationSuggestionContainer;
+        container.removeAllViews();
+        container.setVisibility(View.GONE);
     }
 
     // --------------------------------------------------
@@ -646,6 +838,34 @@ public class CreateLoadActivity extends AppCompatActivity {
     // --------------------------------------------------
 
     private List<AddressSuggestion> getAddressSuggestions(
+            String query
+    ) {
+        String cacheKey = query.trim().toLowerCase(Locale.ROOT);
+        List<AddressSuggestion> cached = addressCache.get(cacheKey);
+
+        if (cached != null) {
+            return new ArrayList<>(cached);
+        }
+
+        List<AddressSuggestion> results =
+                getPhotonAddressSuggestions(query);
+
+        if (results.isEmpty() && !Thread.currentThread().isInterrupted()) {
+            android.util.Log.d(
+                    "NakBulAddress",
+                    "Photon sonuç vermedi, Nominatim deneniyor."
+            );
+            results = getNominatimAddressSuggestions(query);
+        }
+
+        if (!results.isEmpty()) {
+            addressCache.put(cacheKey, new ArrayList<>(results));
+        }
+
+        return results;
+    }
+
+    private List<AddressSuggestion> getPhotonAddressSuggestions(
             String query
     ) {
 
@@ -671,8 +891,8 @@ public class CreateLoadActivity extends AppCompatActivity {
                     (HttpURLConnection) url.openConnection();
 
             connection.setRequestMethod("GET");
-            connection.setConnectTimeout(10000);
-            connection.setReadTimeout(10000);
+            connection.setConnectTimeout(5000);
+            connection.setReadTimeout(5000);
 
             connection.setRequestProperty(
                     "User-Agent",
@@ -808,6 +1028,104 @@ public class CreateLoadActivity extends AppCompatActivity {
 
         } finally {
 
+            if (connection != null) {
+                connection.disconnect();
+            }
+        }
+
+        return results;
+    }
+
+    private List<AddressSuggestion> getNominatimAddressSuggestions(
+            String query
+    ) {
+        List<AddressSuggestion> results = new ArrayList<>();
+        HttpURLConnection connection = null;
+
+        try {
+            String encodedQuery = URLEncoder.encode(
+                    query,
+                    StandardCharsets.UTF_8.name()
+            );
+
+            URL url = new URL(
+                    "https://nominatim.openstreetmap.org/search"
+                            + "?format=jsonv2&addressdetails=1&limit=5&q="
+                            + encodedQuery
+            );
+
+            connection = (HttpURLConnection) url.openConnection();
+            connection.setRequestMethod("GET");
+            connection.setConnectTimeout(5000);
+            connection.setReadTimeout(5000);
+            connection.setRequestProperty(
+                    "User-Agent",
+                    "NakBulAndroidApp/1.0 (address-search)"
+            );
+            connection.setRequestProperty(
+                    "Accept-Language",
+                    "tr-TR,tr;q=0.9,en;q=0.8"
+            );
+            connection.setRequestProperty("Accept", "application/json");
+
+            int responseCode = connection.getResponseCode();
+
+            android.util.Log.d(
+                    "NakBulAddress",
+                    "Nominatim yanıt kodu: " + responseCode
+            );
+
+            if (responseCode < 200 || responseCode >= 300) {
+                return results;
+            }
+
+            BufferedReader reader = new BufferedReader(
+                    new InputStreamReader(
+                            connection.getInputStream(),
+                            StandardCharsets.UTF_8
+                    )
+            );
+
+            StringBuilder response = new StringBuilder();
+            String line;
+
+            while ((line = reader.readLine()) != null) {
+                response.append(line);
+            }
+            reader.close();
+
+            JSONArray places = new JSONArray(response.toString());
+
+            for (int i = 0; i < places.length(); i++) {
+                JSONObject place = places.optJSONObject(i);
+                if (place == null) {
+                    continue;
+                }
+
+                String displayName = place.optString("display_name", "");
+                String latitudeText = place.optString("lat", "");
+                String longitudeText = place.optString("lon", "");
+
+                if (displayName.isEmpty()
+                        || latitudeText.isEmpty()
+                        || longitudeText.isEmpty()) {
+                    continue;
+                }
+
+                results.add(new AddressSuggestion(
+                        displayName,
+                        Double.parseDouble(latitudeText),
+                        Double.parseDouble(longitudeText)
+                ));
+            }
+
+        } catch (Exception exception) {
+            android.util.Log.e(
+                    "NakBulAddress",
+                    "Nominatim adres arama hatası",
+                    exception
+            );
+        } finally {
             if (connection != null) {
                 connection.disconnect();
             }

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent" android:background="#F5F7FA">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="vertical" android:padding="20dp">
+        <TextView android:id="@+id/btnTrackingBack" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:padding="8dp" android:text="← Geri"
+            android:textColor="#0F2942" android:textSize="17sp"/>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="12dp" android:text="Taşıma Takibi" android:textColor="#0F2942"
+            android:textSize="26sp" android:textStyle="bold"/>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="18dp" android:background="@drawable/bg_freight_card"
+            android:orientation="vertical" android:padding="18dp">
+            <TextView android:id="@+id/tvTrackingTitle" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:textColor="#0F2942" android:textSize="18sp" android:textStyle="bold"/>
+            <TextView android:id="@+id/tvTrackingRoute" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="8dp" android:textColor="#FF7A00"/>
+            <TextView android:id="@+id/tvTrackingCarrier" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="12dp" android:textColor="#68788C"/>
+            <TextView android:id="@+id/tvTrackingStatus" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:layout_marginTop="8dp" android:textColor="#16834D" android:textStyle="bold"/>
+        </LinearLayout>
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="22dp" android:text="Süreç" android:textColor="#0F2942"
+            android:textSize="18sp" android:textStyle="bold"/>
+        <TextView android:id="@+id/tvTrackingTimeline" android:layout_width="match_parent"
+            android:layout_height="wrap_content" android:layout_marginTop="12dp"
+            android:background="@drawable/bg_freight_card" android:lineSpacingExtra="4dp"
+            android:padding="18dp" android:textColor="#0F2942" android:textSize="16sp"/>
+        <org.osmdroid.views.MapView
+            android:id="@+id/trackingMap"
+            android:layout_width="match_parent"
+            android:layout_height="260dp"
+            android:layout_marginTop="18dp" />
+        <Button android:id="@+id/btnToggleLocationSharing" android:layout_width="match_parent"
+            android:layout_height="54dp" android:layout_marginTop="14dp" android:backgroundTint="#0F6CBD"
+            android:text="Konum Paylaşımını Başlat" android:textAllCaps="false"
+            android:textColor="#FFFFFF" android:visibility="gone"/>
+        <Button android:id="@+id/btnAdvanceTransport" android:layout_width="match_parent"
+            android:layout_height="56dp" android:layout_marginTop="22dp" android:backgroundTint="#FF7A00"
+            android:text="Sonraki Aşama" android:textAllCaps="false" android:textColor="#FFFFFF"
+            android:textSize="15sp" android:textStyle="bold"/>
+    </LinearLayout>
+</ScrollView>

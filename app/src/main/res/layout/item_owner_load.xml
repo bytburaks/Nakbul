@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp" android:background="@drawable/bg_freight_card"
+    android:orientation="vertical" android:padding="16dp">
+    <TextView android:id="@+id/tvOwnerLoadTitle" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:textColor="#0F2942" android:textSize="17sp"
+        android:textStyle="bold"/>
+    <TextView android:id="@+id/tvOwnerLoadRoute" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="6dp" android:textColor="#68788C"/>
+    <TextView android:id="@+id/tvOwnerLoadStatus" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_marginTop="10dp" android:textColor="#FF7A00"
+        android:textStyle="bold"/>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="8dp" android:orientation="horizontal">
+        <TextView android:id="@+id/tvOwnerLoadOffers" android:layout_width="0dp"
+            android:layout_height="wrap_content" android:layout_weight="1" android:textColor="#0F2942"/>
+        <TextView android:id="@+id/tvOwnerLoadCarrier" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" android:textColor="#68788C"/>
+    </LinearLayout>
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="12dp" android:gravity="end" android:orientation="horizontal">
+        <Button android:id="@+id/btnOwnerLoadDetail" android:layout_width="wrap_content"
+            android:layout_height="44dp" android:text="Detay" android:textAllCaps="false"/>
+        <Button android:id="@+id/btnOwnerLoadTrack" android:layout_width="wrap_content"
+            android:layout_height="44dp" android:layout_marginStart="8dp" android:backgroundTint="#0F6CBD"
+            android:text="Takip" android:textAllCaps="false" android:textColor="#FFFFFF" android:visibility="gone"/>
+        <Button android:id="@+id/btnOwnerLoadCancel" android:layout_width="wrap_content"
+            android:layout_height="44dp" android:layout_marginStart="8dp" android:backgroundTint="#D9534F"
+            android:text="İptal Et" android:textAllCaps="false" android:textColor="#FFFFFF"/>
+        <Button android:id="@+id/btnOwnerLoadComplete" android:layout_width="wrap_content"
+            android:layout_height="44dp" android:layout_marginStart="8dp" android:backgroundTint="#2E8B57"
+            android:text="Tamamlandı" android:textAllCaps="false" android:textColor="#FFFFFF"/>
+    </LinearLayout>
+</LinearLayout>
