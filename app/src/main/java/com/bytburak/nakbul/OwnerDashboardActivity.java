@@ -43,6 +43,9 @@ public class OwnerDashboardActivity
         setContentView(
                 R.layout.activity_owner_dashboard
         );
+        NotificationPermissionHelper.requestIfNeeded(this);
+        FirestoreNotificationManager.start(this);
+        FirestoreNotificationManager.scheduleBackgroundChecks(this);
         findViewById(R.id.openProfile).setOnClickListener(view ->
                 startActivity(new Intent(this, ProfileActivity.class)));
 

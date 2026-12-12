@@ -22,6 +22,7 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.GeoPoint;
+import com.google.firebase.firestore.SetOptions;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -48,6 +49,11 @@ public class DriverLocationService extends Service implements LocationListener {
 
     @Override public int onStartCommand(Intent intent, int flags, int startId) {
         if (intent != null && ACTION_STOP.equals(intent.getAction())) {
+            String requestedLoadId = intent.getStringExtra(EXTRA_LOAD_ID);
+            if (requestedLoadId != null && !requestedLoadId.trim().isEmpty()) {
+                loadId = requestedLoadId;
+            }
+            driverId = FirebaseAuth.getInstance().getUid();
             stopTracking();
             return START_NOT_STICKY;
         }
@@ -157,8 +163,12 @@ public class DriverLocationService extends Service implements LocationListener {
     private void stopTracking() {
         if (locationManager != null) locationManager.removeUpdates(this);
         if (loadId != null) {
+            Map<String, Object> stoppedValues = new HashMap<>();
+            stoppedValues.put("trackingActive", false);
+            stoppedValues.put("updatedAt", FieldValue.serverTimestamp());
+            if (driverId != null) stoppedValues.put("driverId", driverId);
             db.collection("active_transports").document(loadId)
-                    .update("trackingActive", false, "updatedAt", FieldValue.serverTimestamp());
+                    .set(stoppedValues, SetOptions.merge());
         }
         stopForeground(STOP_FOREGROUND_REMOVE);
         stopSelf();
@@ -166,6 +176,7 @@ public class DriverLocationService extends Service implements LocationListener {
 
     @Override public void onDestroy() {
         if (locationManager != null) locationManager.removeUpdates(this);
+        stopForeground(STOP_FOREGROUND_REMOVE);
         super.onDestroy();
     }
 

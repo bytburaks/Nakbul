@@ -68,6 +68,9 @@ public class DriverDashboardActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_driver_dashboard);
+        NotificationPermissionHelper.requestIfNeeded(this);
+        FirestoreNotificationManager.start(this);
+        FirestoreNotificationManager.scheduleBackgroundChecks(this);
 
         findViewById(R.id.openProfile).setOnClickListener(view ->
                 startActivity(new Intent(this, ProfileActivity.class))

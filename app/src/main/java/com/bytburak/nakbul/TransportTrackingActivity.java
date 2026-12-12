@@ -21,6 +21,7 @@ import com.google.firebase.auth.FirebaseAuth;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FieldValue;
 import com.google.firebase.firestore.FirebaseFirestore;
+import com.google.firebase.firestore.SetOptions;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -37,6 +38,7 @@ public class TransportTrackingActivity extends AppCompatActivity {
     private Button locationButton;
     private MapView trackingMap;
     private Marker driverMarker;
+    private boolean locationSharingActive;
     private ActivityResultLauncher<String[]> locationPermissionLauncher;
 
     @Override protected void onCreate(Bundle savedInstanceState) {
@@ -104,7 +106,9 @@ public class TransportTrackingActivity extends AppCompatActivity {
                     Double latitude = document.getDouble("latitude");
                     Double longitude = document.getDouble("longitude");
                     Boolean active = document.getBoolean("trackingActive");
+                    locationSharingActive = Boolean.TRUE.equals(active);
                     if (latitude != null && longitude != null) showDriverOnMap(latitude, longitude);
+                    locationButton.setEnabled(true);
                     locationButton.setText(Boolean.TRUE.equals(active) ? "Konum Paylaşımını Durdur" : "Konum Paylaşımını Başlat");
                 });
     }
@@ -128,11 +132,8 @@ public class TransportTrackingActivity extends AppCompatActivity {
     }
 
     private void toggleLocationSharing() {
-        String text = locationButton.getText().toString();
-        if (text.contains("Durdur")) {
-            Intent stop = new Intent(this, DriverLocationService.class);
-            stop.setAction(DriverLocationService.ACTION_STOP);
-            startService(stop);
+        if (locationSharingActive) {
+            stopLocationSharing();
             return;
         }
         boolean fine = ContextCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED;
@@ -144,7 +145,53 @@ public class TransportTrackingActivity extends AppCompatActivity {
         startLocationSharing();
     }
 
+    private void stopLocationSharing() {
+        locationButton.setEnabled(false);
+        locationButton.setText("Konum paylaşımı durduruluyor...");
+
+        Map<String, Object> values = new HashMap<>();
+        values.put("trackingActive", false);
+        values.put("updatedAt", FieldValue.serverTimestamp());
+
+        db.collection("active_transports")
+                .document(loadId)
+                .set(values, SetOptions.merge())
+                .addOnSuccessListener(unused -> {
+                    Intent stop = new Intent(
+                            this,
+                            DriverLocationService.class
+                    );
+                    stop.setAction(DriverLocationService.ACTION_STOP);
+                    stop.putExtra(
+                            DriverLocationService.EXTRA_LOAD_ID,
+                            loadId
+                    );
+                    startService(stop);
+
+                    locationSharingActive = false;
+                    locationButton.setText("Konum Paylaşımını Başlat");
+                    locationButton.setEnabled(true);
+                    Toast.makeText(
+                            this,
+                            "Konum paylaşımı durduruldu.",
+                            Toast.LENGTH_SHORT
+                    ).show();
+                })
+                .addOnFailureListener(error -> {
+                    locationButton.setText("Konum Paylaşımını Durdur");
+                    locationButton.setEnabled(true);
+                    Toast.makeText(
+                            this,
+                            "Konum paylaşımı durdurulamadı: "
+                                    + error.getMessage(),
+                            Toast.LENGTH_LONG
+                    ).show();
+                });
+    }
+
     private void startLocationSharing() {
+        locationButton.setEnabled(false);
+        locationButton.setText("Konum paylaşımı başlatılıyor...");
         Intent service = new Intent(this, DriverLocationService.class);
         service.putExtra(DriverLocationService.EXTRA_LOAD_ID, loadId);
         ContextCompat.startForegroundService(this, service);

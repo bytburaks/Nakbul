@@ -17,8 +17,8 @@ android {
         applicationId = "com.bytburak.nakbul"
         minSdk = 28
         targetSdk = 37
-        versionCode = 2
-        versionName = "1.1"
+        versionCode = 4
+        versionName = "1.2"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -55,6 +55,8 @@ dependencies {
     implementation(platform("com.google.firebase:firebase-bom:34.5.0"))
     implementation("com.google.firebase:firebase-auth")
     implementation("com.google.firebase:firebase-firestore")
+    implementation("androidx.work:work-runtime:2.10.1")
     implementation("org.osmdroid:osmdroid-android:6.1.20")
     implementation("com.hbb20:ccp:2.7.0")
+    implementation("com.google.android.play:app-update:2.1.0")
 }

@@ -43,6 +43,9 @@ public class DriverOffersActivity
                 R.layout.activity_driver_offers
         );
 
+        NotificationPermissionHelper.requestIfNeeded(this);
+        FirestoreNotificationManager.start(this);
+
         rvDriverOffers = findViewById(
                 R.id.rvDriverOffers
         );

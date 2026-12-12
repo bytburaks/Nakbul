@@ -882,6 +882,22 @@ public class LoadDetailActivity extends AppCompatActivity {
                 )
                 .addOnSuccessListener(unused -> {
 
+                    if (loadOwnerId != null) {
+                        FirestoreNotificationManager.create(
+                                "new_offer_" + offerId,
+                                loadOwnerId,
+                                bidderId,
+                                offerId,
+                                loadId,
+                                "new_offer",
+                                offerExists
+                                        ? "Teklif güncellendi"
+                                        : "Yeni teklif geldi",
+                                tvDetailTitle.getText().toString()
+                                        + " ilanınıza " + amount + " TL teklif verildi."
+                        );
+                    }
+
                     dialog.dismiss();
 
                     btnMakeOffer.setText(

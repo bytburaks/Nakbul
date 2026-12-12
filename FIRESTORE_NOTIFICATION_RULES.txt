@@ -1,0 +1,49 @@
+// Firebase Console > Firestore Database > Kurallar ekraninda,
+// mevcut rules_version ve service blogunun icindeki
+// match /databases/{database}/documents bloguna ekleyin.
+
+match /notifications/{notificationId} {
+  allow create: if request.auth != null
+    && request.resource.data.senderId == request.auth.uid
+    && request.resource.data.recipientId is string
+    && request.resource.data.offerId is string
+    && request.resource.data.loadId is string
+    && request.resource.data.type in [
+      'new_offer',
+      'offer_accepted',
+      'offer_rejected'
+    ]
+    && notificationMatchesOffer(request.resource.data);
+
+  allow read: if request.auth != null
+    && resource.data.recipientId == request.auth.uid;
+
+  allow update: if request.auth != null
+    && resource.data.recipientId == request.auth.uid
+    && request.resource.data.diff(resource.data).affectedKeys()
+      .hasOnly(['delivered', 'deliveredAt', 'read', 'readAt']);
+
+  allow delete: if false;
+}
+
+function notificationMatchesOffer(notification) {
+  let offer = get(
+    /databases/$(database)/documents/offers/$(notification.offerId)
+  ).data;
+
+  return (
+    notification.type == 'new_offer'
+    && offer.bidderId == request.auth.uid
+    && offer.ownerId == notification.recipientId
+  ) || (
+    notification.type == 'offer_accepted'
+    && offer.ownerId == request.auth.uid
+    && offer.bidderId == notification.recipientId
+    && offer.status == 'Kabul Edildi'
+  ) || (
+    notification.type == 'offer_rejected'
+    && offer.ownerId == request.auth.uid
+    && offer.bidderId == notification.recipientId
+    && offer.status == 'Reddedildi'
+  );
+}

@@ -47,6 +47,9 @@ public class OwnerOffersActivity
                 R.layout.activity_owner_offers
         );
 
+        NotificationPermissionHelper.requestIfNeeded(this);
+        FirestoreNotificationManager.start(this);
+
         rvOwnerOffers = findViewById(
                 R.id.rvOwnerOffers
         );
@@ -272,13 +275,14 @@ public class OwnerOffersActivity
         db.collection("offers")
                 .document(offer.getOfferId())
                 .update(update)
-                .addOnSuccessListener(unused ->
+                .addOnSuccessListener(unused -> {
+                    createStatusNotification(offer, "Reddedildi");
                         Toast.makeText(
                                 this,
                                 "Teklif reddedildi.",
                                 Toast.LENGTH_SHORT
-                        ).show()
-                )
+                        ).show();
+                })
                 .addOnFailureListener(exception ->
                         Toast.makeText(
                                 this,
@@ -361,13 +365,21 @@ public class OwnerOffersActivity
         );
 
         batch.commit()
-                .addOnSuccessListener(unused ->
+                .addOnSuccessListener(unused -> {
+                    for (OfferListing offer : offerList) {
+                        if (selectedOffer.getLoadId().equals(offer.getLoadId())) {
+                            String status = selectedOffer.getOfferId().equals(offer.getOfferId())
+                                    ? "Kabul Edildi"
+                                    : "Reddedildi";
+                            createStatusNotification(offer, status);
+                        }
+                    }
                         Toast.makeText(
                                 this,
                                 "Teklif kabul edildi.",
                                 Toast.LENGTH_LONG
-                        ).show()
-                )
+                        ).show();
+                })
                 .addOnFailureListener(exception ->
                         Toast.makeText(
                                 this,
@@ -376,6 +388,25 @@ public class OwnerOffersActivity
                                 Toast.LENGTH_LONG
                         ).show()
                 );
+    }
+
+    private void createStatusNotification(OfferListing offer, String status) {
+        if (auth.getCurrentUser() == null || offer.getBidderId() == null) {
+            return;
+        }
+
+        boolean accepted = "Kabul Edildi".equals(status);
+        FirestoreNotificationManager.create(
+                "status_" + offer.getOfferId() + "_" + (accepted ? "accepted" : "rejected"),
+                offer.getBidderId(),
+                auth.getCurrentUser().getUid(),
+                offer.getOfferId(),
+                offer.getLoadId(),
+                accepted ? "offer_accepted" : "offer_rejected",
+                accepted ? "Teklifiniz kabul edildi" : "Teklifiniz reddedildi",
+                offer.getLoadTitle() + " ilanındaki teklifiniz "
+                        + (accepted ? "kabul edildi." : "reddedildi.")
+        );
     }
 
     private String safeText(String value) {
