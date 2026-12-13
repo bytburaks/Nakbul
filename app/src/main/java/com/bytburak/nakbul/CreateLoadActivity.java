@@ -1,6 +1,7 @@
 package com.bytburak.nakbul;
 
 import android.os.Bundle;
+import android.app.DatePickerDialog;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.Editable;
@@ -11,6 +12,7 @@ import android.widget.AutoCompleteTextView;
 import android.widget.Button;
 import android.widget.EditText;
 import android.widget.LinearLayout;
+import android.widget.RadioGroup;
 import android.widget.Toast;
 import android.view.View;
 
@@ -36,6 +38,7 @@ import java.net.URL;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.Calendar;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -49,6 +52,8 @@ import android.widget.TextView;
 
 public class CreateLoadActivity extends AppCompatActivity {
 
+    public static final String EXTRA_EDIT_LOAD_ID = "editLoadId";
+
     private EditText etLoadTitle;
     private AutoCompleteTextView etOrigin;
     private AutoCompleteTextView etDestination;
@@ -59,7 +64,10 @@ public class CreateLoadActivity extends AppCompatActivity {
     private EditText etPalletCount;
     private EditText etVehicleType;
     private EditText etLoadDescription;
+    private EditText etReadyDate;
+    private RadioGroup rgLoadScope;
     private Button btnPublishLoad;
+    private String editingLoadId;
 
     private FirebaseFirestore db;
     private FirebaseAuth auth;
@@ -193,6 +201,8 @@ public class CreateLoadActivity extends AppCompatActivity {
         etPalletCount = findViewById(R.id.etPalletCount);
         etVehicleType = findViewById(R.id.etVehicleType);
         etLoadDescription = findViewById(R.id.etLoadDescription);
+        etReadyDate = findViewById(R.id.etReadyDate);
+        rgLoadScope = findViewById(R.id.rgLoadScope);
         btnPublishLoad = findViewById(R.id.btnPublishLoad);
         loadMap = findViewById(R.id.loadMap);
         tvRouteDistance = findViewById(
@@ -202,7 +212,94 @@ public class CreateLoadActivity extends AppCompatActivity {
         setupMap();
         setupAddressAutocomplete();
 
+        etReadyDate.setOnClickListener(view -> showDatePicker());
+
+        editingLoadId = getIntent().getStringExtra(EXTRA_EDIT_LOAD_ID);
+        if (editingLoadId != null && !editingLoadId.trim().isEmpty()) {
+            ((TextView) findViewById(R.id.tvCreateLoadHeading)).setText("İlanı Güncelle");
+            ((TextView) findViewById(R.id.tvCreateLoadSubtitle))
+                    .setText("İlan bilgilerini düzenleyip değişiklikleri kaydet.");
+            btnPublishLoad.setText("Değişiklikleri Kaydet");
+            loadExistingLoad();
+        }
+
         btnPublishLoad.setOnClickListener(view -> publishLoad());
+    }
+
+    private void showDatePicker() {
+        Calendar calendar = Calendar.getInstance();
+        DatePickerDialog dialog = new DatePickerDialog(
+                this,
+                (view, year, month, day) -> etReadyDate.setText(
+                        String.format(Locale.getDefault(), "%04d-%02d-%02d", year, month + 1, day)
+                ),
+                calendar.get(Calendar.YEAR),
+                calendar.get(Calendar.MONTH),
+                calendar.get(Calendar.DAY_OF_MONTH)
+        );
+        dialog.getDatePicker().setMinDate(System.currentTimeMillis() - 1000);
+        dialog.show();
+    }
+
+    private void loadExistingLoad() {
+        if (auth.getCurrentUser() == null) {
+            finish();
+            return;
+        }
+
+        btnPublishLoad.setEnabled(false);
+        db.collection("loads").document(editingLoadId).get()
+                .addOnSuccessListener(document -> {
+                    if (!document.exists()
+                            || !auth.getCurrentUser().getUid().equals(document.getString("ownerId"))) {
+                        Toast.makeText(this, "Bu ilanı düzenleme yetkiniz yok.", Toast.LENGTH_LONG).show();
+                        finish();
+                        return;
+                    }
+
+                    etLoadTitle.setText(document.getString("title"));
+                    etCargoType.setText(document.getString("cargoType"));
+                    Object tonnage = document.get("tonnage");
+                    etTonnage.setText(tonnage == null ? "" : String.valueOf(tonnage));
+                    Object palletCount = document.get("palletCount");
+                    etPalletCount.setText(palletCount == null ? "" : String.valueOf(palletCount));
+                    etVehicleType.setText(document.getString("vehicleType"));
+                    etLoadDescription.setText(document.getString("description"));
+                    etReadyDate.setText(document.getString("readyDate"));
+
+                    String loadScope = document.getString("loadScope");
+                    rgLoadScope.check("Parsiyel".equals(loadScope)
+                            ? R.id.rbPartialLoad
+                            : R.id.rbCompleteLoad);
+
+                    Double originLat = document.getDouble("originLatitude");
+                    Double originLng = document.getDouble("originLongitude");
+                    Double destinationLat = document.getDouble("destinationLatitude");
+                    Double destinationLng = document.getDouble("destinationLongitude");
+                    String origin = document.getString("origin");
+                    String destination = document.getString("destination");
+
+                    if (origin != null && originLat != null && originLng != null) {
+                        selectedOrigin = new AddressSuggestion(origin, originLat, originLng);
+                        selectingOrigin = true;
+                        etOrigin.setText(origin, false);
+                        selectingOrigin = false;
+                    }
+                    if (destination != null && destinationLat != null && destinationLng != null) {
+                        selectedDestination = new AddressSuggestion(destination, destinationLat, destinationLng);
+                        selectingDestination = true;
+                        etDestination.setText(destination, false);
+                        selectingDestination = false;
+                    }
+
+                    updateMapMarkers();
+                    calculateAndShowDistance();
+                    btnPublishLoad.setEnabled(true);
+                })
+                .addOnFailureListener(error -> {
+                    Toast.makeText(this, "İlan yüklenemedi: " + error.getMessage(), Toast.LENGTH_LONG).show();
+                    finish();
+                });
     }
 
     // --------------------------------------------------
@@ -1205,13 +1302,19 @@ public class CreateLoadActivity extends AppCompatActivity {
                         .toString()
                         .trim();
 
+        String readyDate = etReadyDate.getText().toString().trim();
+        String loadScope = rgLoadScope.getCheckedRadioButtonId() == R.id.rbPartialLoad
+                ? "Parsiyel"
+                : "Komple";
+
         if (title.isEmpty()
                 || origin.isEmpty()
                 || destination.isEmpty()
                 || cargoType.isEmpty()
                 || tonnageText.isEmpty()
                 || palletCountText.isEmpty()
-                || vehicleType.isEmpty()) {
+                || vehicleType.isEmpty()
+                || readyDate.isEmpty()) {
 
             Toast.makeText(
                     this,
@@ -1343,6 +1446,8 @@ public class CreateLoadActivity extends AppCompatActivity {
                         finalPalletCount,
                         vehicleType,
                         description,
+                        readyDate,
+                        loadScope,
                         distanceKm,
                         originPoint,
                         destinationPoint
@@ -1560,6 +1665,8 @@ public class CreateLoadActivity extends AppCompatActivity {
             int palletCount,
             String vehicleType,
             String description,
+            String readyDate,
+            String loadScope,
             double distanceKm,
             AddressSuggestion originPoint,
             AddressSuggestion destinationPoint
@@ -1649,6 +1756,8 @@ public class CreateLoadActivity extends AppCompatActivity {
         load.put("palletCount", palletCount);
         load.put("vehicleType", vehicleType);
         load.put("description", description);
+        load.put("readyDate", readyDate);
+        load.put("loadScope", loadScope);
         load.put(
                 "estimatedPriceMin",
                 minimumPrice
@@ -1660,17 +1769,33 @@ public class CreateLoadActivity extends AppCompatActivity {
         );
 
         load.put("priceCurrency", "TRY");
-        load.put("ownerId", userId);
-        load.put("status", "Aktif");
-        load.put(
-                "createdAt",
-                FieldValue.serverTimestamp()
-        );
+        load.put("updatedAt", FieldValue.serverTimestamp());
 
-        db.collection("loads")
-                .add(load)
+        boolean editing = editingLoadId != null && !editingLoadId.trim().isEmpty();
+        if (!editing) {
+            load.put("ownerId", userId);
+            load.put("status", "Aktif");
+            load.put("deleted", false);
+            load.put("createdAt", FieldValue.serverTimestamp());
+        }
+
+        com.google.android.gms.tasks.Task<?> saveTask = editing
+                ? db.collection("loads").document(editingLoadId).update(load)
+                : db.collection("loads").add(load);
+
+        saveTask
                 .addOnSuccessListener(
-                        documentReference -> {
+                        result -> {
+
+                            if (editing) {
+                                Toast.makeText(
+                                        this,
+                                        "İlan başarıyla güncellendi.",
+                                        Toast.LENGTH_LONG
+                                ).show();
+                                finish();
+                                return;
+                            }
 
                             Toast.makeText(
                                     this,

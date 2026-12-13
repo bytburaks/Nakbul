@@ -124,6 +124,42 @@
                 android:textSize="15sp"
                 android:textStyle="bold" />
 
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="13dp"
+                android:text="Taşıma şekli"
+                android:textColor="#68788C"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/tvDetailLoadScope"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:text="Komple"
+                android:textColor="#0F2942"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="13dp"
+                android:text="Yükün hazır olacağı tarih"
+                android:textColor="#68788C"
+                android:textSize="12sp" />
+
+            <TextView
+                android:id="@+id/tvDetailReadyDate"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="3dp"
+                android:text="Belirtilmedi"
+                android:textColor="#0F2942"
+                android:textSize="15sp"
+                android:textStyle="bold" />
+
         </LinearLayout>
 
         <LinearLayout

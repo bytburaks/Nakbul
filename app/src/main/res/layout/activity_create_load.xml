@@ -12,6 +12,7 @@
         android:padding="20dp">
 
         <TextView
+            android:id="@+id/tvCreateLoadHeading"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Yeni Yük İlanı"
@@ -20,6 +21,7 @@
             android:textStyle="bold" />
 
         <TextView
+            android:id="@+id/tvCreateLoadSubtitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="6dp"
@@ -198,6 +200,54 @@
             android:textColor="#0F2942"
             android:textColorHint="#808080"
             android:textSize="14sp" />
+
+        <EditText
+            android:id="@+id/etReadyDate"
+            android:layout_width="match_parent"
+            android:layout_height="55dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_freight_card"
+            android:clickable="true"
+            android:focusable="false"
+            android:hint="Yükün hazır olacağı tarih"
+            android:padding="14dp"
+            android:textColor="#0F2942"
+            android:textColorHint="#808080"
+            android:textSize="14sp" />
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:text="Taşıma şekli"
+            android:textColor="#0F2942"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <RadioGroup
+            android:id="@+id/rgLoadScope"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:orientation="horizontal">
+
+            <RadioButton
+                android:id="@+id/rbCompleteLoad"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:checked="true"
+                android:text="Komple yük"
+                android:textColor="#0F2942" />
+
+            <RadioButton
+                android:id="@+id/rbPartialLoad"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:text="Parsiyel yük"
+                android:textColor="#0F2942" />
+        </RadioGroup>
 
         <TextView
             android:layout_width="match_parent"

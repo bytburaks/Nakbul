@@ -221,6 +221,10 @@ public class OwnerDashboardActivity
                     for (DocumentSnapshot document
                             : snapshot.getDocuments()) {
 
+                        if (Boolean.TRUE.equals(document.getBoolean("deleted"))) {
+                            continue;
+                        }
+
                         String route =
                                 document.getString("route");
 

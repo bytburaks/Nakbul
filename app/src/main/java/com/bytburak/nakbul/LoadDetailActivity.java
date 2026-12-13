@@ -44,6 +44,8 @@ public class LoadDetailActivity extends AppCompatActivity {
     private TextView tvDetailCargo;
     private TextView tvDetailTonnage;
     private TextView tvDetailVehicle;
+    private TextView tvDetailLoadScope;
+    private TextView tvDetailReadyDate;
     private TextView tvDetailDistance;
     private TextView tvDetailPrice;
     private TextView tvDetailDescription;
@@ -94,6 +96,9 @@ public class LoadDetailActivity extends AppCompatActivity {
         tvDetailVehicle = findViewById(
                 R.id.tvDetailVehicle
         );
+
+        tvDetailLoadScope = findViewById(R.id.tvDetailLoadScope);
+        tvDetailReadyDate = findViewById(R.id.tvDetailReadyDate);
 
         tvDetailDistance = findViewById(
                 R.id.tvDetailDistance
@@ -285,6 +290,9 @@ public class LoadDetailActivity extends AppCompatActivity {
                 document.getString("vehicleType")
         );
 
+        String loadScope = safeText(document.getString("loadScope"));
+        String readyDate = safeText(document.getString("readyDate"));
+
         String description = safeText(
                 document.getString("description")
         );
@@ -322,6 +330,8 @@ public class LoadDetailActivity extends AppCompatActivity {
         );
 
         tvDetailVehicle.setText(vehicleType);
+        tvDetailLoadScope.setText(loadScope);
+        tvDetailReadyDate.setText(readyDate);
         tvDetailDescription.setText(description);
         tvDetailStatus.setText(status);
 

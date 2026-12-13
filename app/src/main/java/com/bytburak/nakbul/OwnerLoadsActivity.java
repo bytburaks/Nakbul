@@ -40,6 +40,8 @@ public class OwnerLoadsActivity extends AppCompatActivity {
         recyclerView.setLayoutManager(new LinearLayoutManager(this));
         adapter = new OwnerLoadAdapter(items, new OwnerLoadAdapter.Listener() {
             @Override public void onDetail(OwnerLoadItem item) { openDetail(item); }
+            @Override public void onEdit(OwnerLoadItem item) { openEdit(item); }
+            @Override public void onDelete(OwnerLoadItem item) { confirmDelete(item); }
             @Override public void onCancel(OwnerLoadItem item) { confirmStatus(item, "İptal Edildi"); }
             @Override public void onComplete(OwnerLoadItem item) { confirmStatus(item, "Tamamlandı"); }
             @Override public void onTrack(OwnerLoadItem item) {
@@ -72,13 +74,15 @@ public class OwnerLoadsActivity extends AppCompatActivity {
                     items.clear();
                     if (snapshot != null) {
                         for (DocumentSnapshot document : snapshot.getDocuments()) {
+                            if (Boolean.TRUE.equals(document.getBoolean("deleted"))) continue;
                             String origin = safe(document.getString("origin"));
                             String destination = safe(document.getString("destination"));
                             String route = document.getString("route");
                             if (route == null || route.trim().isEmpty()) route = origin + " → " + destination;
                             OwnerLoadItem item = new OwnerLoadItem(
                                     document.getId(), safe(document.getString("title")), route,
-                                    safe(document.getString("status")), document.getString("acceptedBidderId"));
+                                    safe(document.getString("status")), document.getString("acceptedBidderId"),
+                                    safe(document.getString("readyDate")), safe(document.getString("loadScope")));
                             item.setOfferCount(offerCounts.getOrDefault(document.getId(), 0));
                             items.add(item);
                         }
@@ -111,6 +115,32 @@ public class OwnerLoadsActivity extends AppCompatActivity {
         Intent intent = new Intent(this, LoadDetailActivity.class);
         intent.putExtra(LoadDetailActivity.EXTRA_LOAD_ID, item.getId());
         startActivity(intent);
+    }
+
+    private void openEdit(OwnerLoadItem item) {
+        Intent intent = new Intent(this, CreateLoadActivity.class);
+        intent.putExtra(CreateLoadActivity.EXTRA_EDIT_LOAD_ID, item.getId());
+        startActivity(intent);
+    }
+
+    private void confirmDelete(OwnerLoadItem item) {
+        new AlertDialog.Builder(this)
+                .setTitle("İlanı sil")
+                .setMessage("Bu ilan listelerden kaldırılacak. Devam etmek istiyor musunuz?")
+                .setNegativeButton("Vazgeç", null)
+                .setPositiveButton("Sil", (dialog, which) -> deleteLoad(item))
+                .show();
+    }
+
+    private void deleteLoad(OwnerLoadItem item) {
+        Map<String, Object> values = new HashMap<>();
+        values.put("deleted", true);
+        values.put("status", "Silindi");
+        values.put("deletedAt", FieldValue.serverTimestamp());
+        values.put("updatedAt", FieldValue.serverTimestamp());
+        db.collection("loads").document(item.getId()).update(values)
+                .addOnSuccessListener(unused -> Toast.makeText(this, "İlan silindi.", Toast.LENGTH_SHORT).show())
+                .addOnFailureListener(error -> Toast.makeText(this, "İlan silinemedi: " + error.getMessage(), Toast.LENGTH_LONG).show());
     }
 
     private void confirmStatus(OwnerLoadItem item, String newStatus) {
