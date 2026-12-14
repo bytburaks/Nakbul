@@ -174,6 +174,20 @@
             android:textSize="14sp" />
 
         <EditText
+            android:id="@+id/etVolumeM3"
+            android:layout_width="match_parent"
+            android:layout_height="55dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_freight_card"
+            android:hint="Yük hacmi (m³)"
+            android:inputType="numberDecimal"
+            android:padding="14dp"
+            android:singleLine="true"
+            android:textColor="#0F2942"
+            android:textColorHint="#808080"
+            android:textSize="14sp" />
+
+        <EditText
             android:id="@+id/etPalletCount"
             android:layout_width="match_parent"
             android:layout_height="55dp"
@@ -248,6 +262,106 @@
                 android:text="Parsiyel yük"
                 android:textColor="#0F2942" />
         </RadioGroup>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:text="Gümrük durumu"
+            android:textColor="#0F2942"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <RadioGroup
+            android:id="@+id/rgCustomsStatus"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:orientation="horizontal">
+
+            <RadioButton
+                android:id="@+id/rbNonCustoms"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:checked="true"
+                android:text="Gümrüksüz"
+                android:textColor="#0F2942" />
+
+            <RadioButton
+                android:id="@+id/rbCustoms"
+                android:layout_width="0dp"
+                android:layout_height="48dp"
+                android:layout_weight="1"
+                android:text="Gümrüklü"
+                android:textColor="#0F2942" />
+        </RadioGroup>
+
+        <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="18dp"
+            android:text="Ödeme kime ait?"
+            android:textColor="#0F2942"
+            android:textSize="15sp"
+            android:textStyle="bold" />
+
+        <RadioGroup
+            android:id="@+id/rgPaymentPayer"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:orientation="vertical">
+
+            <RadioButton
+                android:id="@+id/rbPaymentSender"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:checked="true"
+                android:text="Göndericiye ait"
+                android:textColor="#0F2942" />
+
+            <RadioButton
+                android:id="@+id/rbPaymentReceiver"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:text="Alıcıya ait"
+                android:textColor="#0F2942" />
+
+            <RadioButton
+                android:id="@+id/rbPaymentShared"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:text="Paylaşımlı"
+                android:textColor="#0F2942" />
+        </RadioGroup>
+
+        <EditText
+            android:id="@+id/etPaymentTerms"
+            android:layout_width="match_parent"
+            android:layout_height="55dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_freight_card"
+            android:hint="Ödeme şartları (Peşin, vadeli, teslimatta...)"
+            android:padding="14dp"
+            android:singleLine="true"
+            android:textColor="#0F2942"
+            android:textColorHint="#808080"
+            android:textSize="14sp" />
+
+        <EditText
+            android:id="@+id/etPaymentDescription"
+            android:layout_width="match_parent"
+            android:layout_height="90dp"
+            android:layout_marginTop="12dp"
+            android:background="@drawable/bg_freight_card"
+            android:gravity="top"
+            android:hint="Ödeme açıklaması"
+            android:inputType="textMultiLine"
+            android:padding="14dp"
+            android:textColor="#0F2942"
+            android:textColorHint="#808080"
+            android:textSize="14sp" />
 
         <TextView
             android:layout_width="match_parent"

@@ -32,7 +32,10 @@ import org.osmdroid.views.MapView;
 import org.osmdroid.views.overlay.Marker;
 
 import java.io.BufferedReader;
+import java.io.ByteArrayOutputStream;
 import java.io.InputStreamReader;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.net.URLEncoder;
@@ -47,6 +50,8 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import javax.net.ssl.SSLSocket;
+import javax.net.ssl.SSLSocketFactory;
 import androidx.core.content.ContextCompat;
 import android.widget.TextView;
 
@@ -61,11 +66,16 @@ public class CreateLoadActivity extends AppCompatActivity {
     private LinearLayout destinationSuggestionContainer;
     private EditText etCargoType;
     private EditText etTonnage;
+    private EditText etVolumeM3;
     private EditText etPalletCount;
     private EditText etVehicleType;
     private EditText etLoadDescription;
     private EditText etReadyDate;
     private RadioGroup rgLoadScope;
+    private RadioGroup rgCustomsStatus;
+    private RadioGroup rgPaymentPayer;
+    private EditText etPaymentTerms;
+    private EditText etPaymentDescription;
     private Button btnPublishLoad;
     private String editingLoadId;
 
@@ -80,6 +90,9 @@ public class CreateLoadActivity extends AppCompatActivity {
     private int distanceRequestId = 0;
 
     private Double calculatedDistanceKm;
+
+    private static final String FUEL_PREFS = "fuel_price_cache";
+    private static final long FUEL_CACHE_DURATION_MS = 12L * 60L * 60L * 1000L;
 
     private final ExecutorService executor =
             Executors.newFixedThreadPool(2);
@@ -198,11 +211,16 @@ public class CreateLoadActivity extends AppCompatActivity {
         );
         etCargoType = findViewById(R.id.etCargoType);
         etTonnage = findViewById(R.id.etTonnage);
+        etVolumeM3 = findViewById(R.id.etVolumeM3);
         etPalletCount = findViewById(R.id.etPalletCount);
         etVehicleType = findViewById(R.id.etVehicleType);
         etLoadDescription = findViewById(R.id.etLoadDescription);
         etReadyDate = findViewById(R.id.etReadyDate);
         rgLoadScope = findViewById(R.id.rgLoadScope);
+        rgCustomsStatus = findViewById(R.id.rgCustomsStatus);
+        rgPaymentPayer = findViewById(R.id.rgPaymentPayer);
+        etPaymentTerms = findViewById(R.id.etPaymentTerms);
+        etPaymentDescription = findViewById(R.id.etPaymentDescription);
         btnPublishLoad = findViewById(R.id.btnPublishLoad);
         loadMap = findViewById(R.id.loadMap);
         tvRouteDistance = findViewById(
@@ -261,6 +279,8 @@ public class CreateLoadActivity extends AppCompatActivity {
                     etCargoType.setText(document.getString("cargoType"));
                     Object tonnage = document.get("tonnage");
                     etTonnage.setText(tonnage == null ? "" : String.valueOf(tonnage));
+                    Object volumeM3 = document.get("volumeM3");
+                    etVolumeM3.setText(volumeM3 == null ? "" : String.valueOf(volumeM3));
                     Object palletCount = document.get("palletCount");
                     etPalletCount.setText(palletCount == null ? "" : String.valueOf(palletCount));
                     etVehicleType.setText(document.getString("vehicleType"));
@@ -271,6 +291,21 @@ public class CreateLoadActivity extends AppCompatActivity {
                     rgLoadScope.check("Parsiyel".equals(loadScope)
                             ? R.id.rbPartialLoad
                             : R.id.rbCompleteLoad);
+
+                    rgCustomsStatus.check("Gümrüklü".equals(document.getString("customsStatus"))
+                            ? R.id.rbCustoms
+                            : R.id.rbNonCustoms);
+
+                    String paymentPayer = document.getString("paymentPayer");
+                    if ("Alıcı".equals(paymentPayer)) {
+                        rgPaymentPayer.check(R.id.rbPaymentReceiver);
+                    } else if ("Paylaşımlı".equals(paymentPayer)) {
+                        rgPaymentPayer.check(R.id.rbPaymentShared);
+                    } else {
+                        rgPaymentPayer.check(R.id.rbPaymentSender);
+                    }
+                    etPaymentTerms.setText(document.getString("paymentTerms"));
+                    etPaymentDescription.setText(document.getString("paymentDescription"));
 
                     Double originLat = document.getDouble("originLatitude");
                     Double originLng = document.getDouble("originLongitude");
@@ -1290,6 +1325,7 @@ public class CreateLoadActivity extends AppCompatActivity {
         String tonnageText =
                 etTonnage.getText().toString().trim();
 
+        String volumeM3Text = etVolumeM3.getText().toString().trim();
         String palletCountText =
                 etPalletCount.getText().toString().trim();
 
@@ -1306,15 +1342,26 @@ public class CreateLoadActivity extends AppCompatActivity {
         String loadScope = rgLoadScope.getCheckedRadioButtonId() == R.id.rbPartialLoad
                 ? "Parsiyel"
                 : "Komple";
+        String customsStatus = rgCustomsStatus.getCheckedRadioButtonId() == R.id.rbCustoms
+                ? "Gümrüklü"
+                : "Gümrüksüz";
+        int paymentPayerId = rgPaymentPayer.getCheckedRadioButtonId();
+        String paymentPayer = paymentPayerId == R.id.rbPaymentReceiver
+                ? "Alıcı"
+                : paymentPayerId == R.id.rbPaymentShared ? "Paylaşımlı" : "Gönderici";
+        String paymentTerms = etPaymentTerms.getText().toString().trim();
+        String paymentDescription = etPaymentDescription.getText().toString().trim();
 
         if (title.isEmpty()
                 || origin.isEmpty()
                 || destination.isEmpty()
                 || cargoType.isEmpty()
                 || tonnageText.isEmpty()
+                || volumeM3Text.isEmpty()
                 || palletCountText.isEmpty()
                 || vehicleType.isEmpty()
-                || readyDate.isEmpty()) {
+                || readyDate.isEmpty()
+                || paymentTerms.isEmpty()) {
 
             Toast.makeText(
                     this,
@@ -1339,6 +1386,7 @@ public class CreateLoadActivity extends AppCompatActivity {
         }
 
         double tonnage;
+        double volumeM3;
 
         try {
 
@@ -1361,6 +1409,17 @@ public class CreateLoadActivity extends AppCompatActivity {
                     "Geçerli bir ağırlık gir."
             );
 
+            return;
+        }
+
+        try {
+            volumeM3 = Double.parseDouble(volumeM3Text.replace(",", "."));
+            if (volumeM3 <= 0) {
+                etVolumeM3.setError("Hacim sıfırdan büyük olmalı.");
+                return;
+            }
+        } catch (NumberFormatException exception) {
+            etVolumeM3.setError("Geçerli bir m³ değeri gir.");
             return;
         }
 
@@ -1395,6 +1454,7 @@ public class CreateLoadActivity extends AppCompatActivity {
         );
 
         double finalTonnage = tonnage;
+        double finalVolumeM3 = volumeM3;
         int finalPalletCount = palletCount;
 
         AddressSuggestion originPoint =
@@ -1412,6 +1472,8 @@ public class CreateLoadActivity extends AppCompatActivity {
                             destinationPoint.longitude,
                             destinationPoint.latitude
                     );
+
+            FuelPriceInfo fuelPriceInfo = getCurrentDieselPrice();
 
             runOnUiThread(() -> {
 
@@ -1443,11 +1505,17 @@ public class CreateLoadActivity extends AppCompatActivity {
                         destination,
                         cargoType,
                         finalTonnage,
+                        finalVolumeM3,
                         finalPalletCount,
                         vehicleType,
                         description,
                         readyDate,
                         loadScope,
+                        customsStatus,
+                        paymentPayer,
+                        paymentTerms,
+                        paymentDescription,
+                        fuelPriceInfo,
                         distanceKm,
                         originPoint,
                         destinationPoint
@@ -1656,17 +1724,157 @@ public class CreateLoadActivity extends AppCompatActivity {
     // FİYAT HESAPLAMA VE FIREBASE KAYDI
     // --------------------------------------------------
 
+    private static class FuelPriceInfo {
+        final Double pricePerLiter;
+        final String source;
+        final String effectiveDate;
+
+        FuelPriceInfo(Double pricePerLiter, String source, String effectiveDate) {
+            this.pricePerLiter = pricePerLiter;
+            this.source = source;
+            this.effectiveDate = effectiveDate;
+        }
+    }
+
+    /** EPDK motorin ortalamasını alır, hata durumunda son başarılı değeri kullanır. */
+    private FuelPriceInfo getCurrentDieselPrice() {
+        android.content.SharedPreferences preferences =
+                getSharedPreferences(FUEL_PREFS, MODE_PRIVATE);
+        long cachedAt = preferences.getLong("cachedAt", 0L);
+        float cachedPrice = preferences.getFloat("price", 0f);
+        String cachedDate = preferences.getString("effectiveDate", "");
+
+        if (cachedPrice > 0
+                && System.currentTimeMillis() - cachedAt < FUEL_CACHE_DURATION_MS) {
+            return new FuelPriceInfo((double) cachedPrice, "EPDK (önbellek)", cachedDate);
+        }
+
+        try {
+            JSONArray rows = new JSONArray(requestEpdkFuelPrices(6));
+            String latestDate = "";
+            double total = 0;
+            int count = 0;
+
+            for (int i = 0; i < rows.length(); i++) {
+                JSONObject row = rows.optJSONObject(i);
+                if (row == null || !"Motorin".equalsIgnoreCase(row.optString("YakitTipi"))) {
+                    continue;
+                }
+                String date = row.optString("GecerlilikTarihi", "");
+                double price = row.optDouble("OrtalamaFiyat", 0);
+                if (price <= 0 || date.isEmpty()) continue;
+
+                if (date.compareTo(latestDate) > 0) {
+                    latestDate = date;
+                    total = price;
+                    count = 1;
+                } else if (date.equals(latestDate)) {
+                    total += price;
+                    count++;
+                }
+            }
+
+            if (count > 0) {
+                double currentPrice = total / count;
+                preferences.edit()
+                        .putFloat("price", (float) currentPrice)
+                        .putLong("cachedAt", System.currentTimeMillis())
+                        .putString("effectiveDate", latestDate)
+                        .apply();
+                return new FuelPriceInfo(currentPrice, "EPDK", latestDate);
+            }
+        } catch (Exception exception) {
+            android.util.Log.w("NakBulFuel", "Güncel motorin fiyatı alınamadı", exception);
+        }
+
+        if (cachedPrice > 0) {
+            return new FuelPriceInfo((double) cachedPrice, "EPDK (son bilinen)", cachedDate);
+        }
+        return new FuelPriceInfo(null, "Mesafe bazlı yedek hesap", "");
+    }
+
+    /** EPDK uç noktası GET gövdesi istediğinden hafif bir HTTPS isteği gönderilir. */
+    private String requestEpdkFuelPrices(int plateCode) throws Exception {
+        String host = "apigateway.epdk.gov.tr";
+        String path = "/petrolPiyasasiIllereGoreAkaryakitFiyatlari/";
+        byte[] body = ("{\"ilPlakaKodu\":" + plateCode + "}")
+                .getBytes(StandardCharsets.UTF_8);
+        SSLSocket socket = (SSLSocket) SSLSocketFactory.getDefault().createSocket(host, 443);
+        socket.setSoTimeout(20000);
+        socket.startHandshake();
+
+        try {
+            OutputStream output = socket.getOutputStream();
+            String headers = "GET " + path + " HTTP/1.1\r\n"
+                    + "Host: " + host + "\r\n"
+                    + "User-Agent: NakBulAndroidApp/1.3\r\n"
+                    + "Accept: application/json\r\n"
+                    + "Accept-Encoding: identity\r\n"
+                    + "Content-Type: application/json\r\n"
+                    + "Content-Length: " + body.length + "\r\n"
+                    + "Connection: close\r\n\r\n";
+            output.write(headers.getBytes(StandardCharsets.US_ASCII));
+            output.write(body);
+            output.flush();
+
+            ByteArrayOutputStream response = new ByteArrayOutputStream();
+            InputStream input = socket.getInputStream();
+            byte[] buffer = new byte[8192];
+            int read;
+            while ((read = input.read(buffer)) != -1) {
+                response.write(buffer, 0, read);
+            }
+
+            String raw = response.toString(StandardCharsets.UTF_8.name());
+            int headerEnd = raw.indexOf("\r\n\r\n");
+            if (headerEnd < 0 || !raw.startsWith("HTTP/1.1 200")) {
+                throw new IllegalStateException("EPDK HTTP yanıtı başarısız");
+            }
+            String responseHeaders = raw.substring(0, headerEnd).toLowerCase(Locale.ROOT);
+            String responseBody = raw.substring(headerEnd + 4);
+            return responseHeaders.contains("transfer-encoding: chunked")
+                    ? decodeChunkedBody(responseBody)
+                    : responseBody;
+        } finally {
+            socket.close();
+        }
+    }
+
+    private String decodeChunkedBody(String body) {
+        StringBuilder decoded = new StringBuilder();
+        int position = 0;
+        while (position < body.length()) {
+            int lineEnd = body.indexOf("\r\n", position);
+            if (lineEnd < 0) break;
+            String sizeText = body.substring(position, lineEnd).split(";", 2)[0].trim();
+            int chunkSize = Integer.parseInt(sizeText, 16);
+            if (chunkSize == 0) break;
+            int chunkStart = lineEnd + 2;
+            int chunkEnd = chunkStart + chunkSize;
+            if (chunkEnd > body.length()) break;
+            decoded.append(body, chunkStart, chunkEnd);
+            position = chunkEnd + 2;
+        }
+        return decoded.toString();
+    }
+
     private void saveLoad(
             String title,
             String origin,
             String destination,
             String cargoType,
             double tonnage,
+            double volumeM3,
             int palletCount,
             String vehicleType,
             String description,
             String readyDate,
             String loadScope,
+            String customsStatus,
+            String paymentPayer,
+            String paymentTerms,
+            String paymentDescription,
+            FuelPriceInfo fuelPriceInfo,
             double distanceKm,
             AddressSuggestion originPoint,
             AddressSuggestion destinationPoint
@@ -1703,11 +1911,20 @@ public class CreateLoadActivity extends AppCompatActivity {
         double tonnageMultiplier =
                 1 + (tonnage * 0.02);
 
-        double basePrice =
-                distanceKm
-                        * 25
-                        * tonnageMultiplier
-                        * vehicleMultiplier;
+        // Çok büyük hacim/desi değerlerinin tahmini orantısız büyütmesini engelle.
+        double volumeMultiplier = 1 + Math.min(
+                0.35,
+                volumeM3 * 0.006
+        );
+
+        double distanceBasePrice = distanceKm * 25;
+        double fuelBasedPrice = fuelPriceInfo.pricePerLiter == null
+                ? 0
+                : distanceKm * 0.32 * fuelPriceInfo.pricePerLiter * 1.65;
+        double basePrice = Math.max(distanceBasePrice, fuelBasedPrice)
+                * tonnageMultiplier
+                * volumeMultiplier
+                * vehicleMultiplier;
 
         double minimumPrice =
                 Math.round(
@@ -1753,11 +1970,19 @@ public class CreateLoadActivity extends AppCompatActivity {
         load.put("distanceKm", distanceKm);
         load.put("cargoType", cargoType);
         load.put("tonnage", tonnage);
+        load.put("volumeM3", volumeM3);
         load.put("palletCount", palletCount);
         load.put("vehicleType", vehicleType);
         load.put("description", description);
         load.put("readyDate", readyDate);
         load.put("loadScope", loadScope);
+        load.put("customsStatus", customsStatus);
+        load.put("paymentPayer", paymentPayer);
+        load.put("paymentTerms", paymentTerms);
+        load.put("paymentDescription", paymentDescription);
+        load.put("fuelPricePerLiter", fuelPriceInfo.pricePerLiter);
+        load.put("fuelPriceSource", fuelPriceInfo.source);
+        load.put("fuelPriceEffectiveDate", fuelPriceInfo.effectiveDate);
         load.put(
                 "estimatedPriceMin",
                 minimumPrice

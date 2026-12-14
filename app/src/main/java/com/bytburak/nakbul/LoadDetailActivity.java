@@ -46,6 +46,11 @@ public class LoadDetailActivity extends AppCompatActivity {
     private TextView tvDetailVehicle;
     private TextView tvDetailLoadScope;
     private TextView tvDetailReadyDate;
+    private TextView tvDetailDimensions;
+    private TextView tvDetailPallet;
+    private TextView tvDetailCustoms;
+    private TextView tvDetailPayment;
+    private TextView tvDetailFuelPrice;
     private TextView tvDetailDistance;
     private TextView tvDetailPrice;
     private TextView tvDetailDescription;
@@ -99,6 +104,11 @@ public class LoadDetailActivity extends AppCompatActivity {
 
         tvDetailLoadScope = findViewById(R.id.tvDetailLoadScope);
         tvDetailReadyDate = findViewById(R.id.tvDetailReadyDate);
+        tvDetailDimensions = findViewById(R.id.tvDetailDimensions);
+        tvDetailPallet = findViewById(R.id.tvDetailPallet);
+        tvDetailCustoms = findViewById(R.id.tvDetailCustoms);
+        tvDetailPayment = findViewById(R.id.tvDetailPayment);
+        tvDetailFuelPrice = findViewById(R.id.tvDetailFuelPrice);
 
         tvDetailDistance = findViewById(
                 R.id.tvDetailDistance
@@ -292,6 +302,10 @@ public class LoadDetailActivity extends AppCompatActivity {
 
         String loadScope = safeText(document.getString("loadScope"));
         String readyDate = safeText(document.getString("readyDate"));
+        String customsStatus = safeText(document.getString("customsStatus"));
+        String paymentPayer = safeText(document.getString("paymentPayer"));
+        String paymentTerms = safeText(document.getString("paymentTerms"));
+        String paymentDescription = safeText(document.getString("paymentDescription"));
 
         String description = safeText(
                 document.getString("description")
@@ -303,6 +317,9 @@ public class LoadDetailActivity extends AppCompatActivity {
 
         Object tonnageValue =
                 document.get("tonnage");
+
+        Object volumeValue = document.get("volumeM3");
+        Object palletCountValue = document.get("palletCount");
 
         String tonnage = tonnageValue != null
                 ? String.valueOf(tonnageValue)
@@ -332,6 +349,18 @@ public class LoadDetailActivity extends AppCompatActivity {
         tvDetailVehicle.setText(vehicleType);
         tvDetailLoadScope.setText(loadScope);
         tvDetailReadyDate.setText(readyDate);
+        tvDetailDimensions.setText(
+                "Hacim: " + valueOrUnknown(volumeValue) + " m³"
+        );
+        tvDetailPallet.setText(
+                "Adet: " + valueOrUnknown(palletCountValue)
+        );
+        tvDetailCustoms.setText(customsStatus);
+        tvDetailPayment.setText(
+                "Ödeme: " + paymentPayer
+                        + "\nŞartlar: " + paymentTerms
+                        + "\nAçıklama: " + paymentDescription
+        );
         tvDetailDescription.setText(description);
         tvDetailStatus.setText(status);
 
@@ -372,6 +401,21 @@ public class LoadDetailActivity extends AppCompatActivity {
             tvDetailPrice.setText(
                     "Belirtilmedi"
             );
+        }
+
+        Double fuelPrice = document.getDouble("fuelPricePerLiter");
+        String fuelSource = safeText(document.getString("fuelPriceSource"));
+        String fuelDate = document.getString("fuelPriceEffectiveDate");
+        if (fuelPrice != null && fuelPrice > 0) {
+            tvDetailFuelPrice.setText(String.format(
+                    Locale.getDefault(),
+                    "Motorin: %.2f TL/L • %s%s",
+                    fuelPrice,
+                    fuelSource,
+                    fuelDate == null || fuelDate.isEmpty() ? "" : " • " + fuelDate.substring(0, Math.min(10, fuelDate.length()))
+            ));
+        } else {
+            tvDetailFuelPrice.setText("Yakıt servisi yokken mesafe bazlı yedek hesap kullanıldı");
         }
 
         Double originLatitude =
@@ -954,6 +998,10 @@ public class LoadDetailActivity extends AppCompatActivity {
         }
 
         return value;
+    }
+
+    private String valueOrUnknown(Object value) {
+        return value == null ? "Belirtilmedi" : String.valueOf(value);
     }
 
     @Override
