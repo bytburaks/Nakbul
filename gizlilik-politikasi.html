@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <meta
+        name="description"
+        content="NakBul Android uygulaması gizlilik politikası."
+    >
+
+    <title>NakBul Gizlilik Politikası</title>
+
+    <style>
+        :root {
+            --primary: #0f2942;
+            --accent: #ff7a00;
+            --background: #f5f7fa;
+            --card: #ffffff;
+            --text: #17212b;
+            --muted: #68788c;
+            --border: #dce2e8;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            background: var(--background);
+            color: var(--text);
+            font: 17px/1.7 system-ui, -apple-system, BlinkMacSystemFont,
+                "Segoe UI", sans-serif;
+        }
+
+        header {
+            padding: 42px 20px;
+            background: var(--primary);
+            color: white;
+            text-align: center;
+        }
+
+        header h1 {
+            margin: 0 0 8px;
+            font-size: clamp(28px, 5vw, 40px);
+        }
+
+        header p {
+            margin: 0;
+            color: #d9e4ef;
+        }
+
+        main {
+            width: min(900px, calc(100% - 32px));
+            margin: 28px auto;
+            padding: 30px;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: 0 8px 28px rgba(15, 41, 66, 0.08);
+        }
+
+        h2 {
+            margin-top: 34px;
+            color: var(--primary);
+            font-size: 23px;
+        }
+
+        h3 {
+            margin-top: 24px;
+            color: var(--primary);
+            font-size: 19px;
+        }
+
+        ul {
+            padding-left: 24px;
+        }
+
+        a {
+            color: #0759a8;
+        }
+
+        .summary {
+            padding: 18px;
+            background: #fff7ee;
+            border-left: 5px solid var(--accent);
+            border-radius: 8px;
+        }
+
+        .metadata {
+            margin-top: 18px;
+            padding: 16px;
+            background: #eef3f7;
+            border-radius: 10px;
+        }
+
+        .metadata p {
+            margin: 4px 0;
+        }
+
+        footer {
+            padding: 0 20px 36px;
+            color: var(--muted);
+            text-align: center;
+            font-size: 14px;
+        }
+
+        @media (max-width: 600px) {
+            main {
+                margin-top: 16px;
+                padding: 20px;
+            }
+
+            header {
+                padding: 30px 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+<header>
+    <h1>NakBul Gizlilik Politikası</h1>
+    <p>Kişisel verilerin işlenmesi ve korunması</p>
+</header>
+
+<main>
+    <div class="metadata">
+        <p><strong>Yürürlük tarihi:</strong> 16.12.2026</p>
+        <p><strong>Geliştirici:</strong> Harun Orhan</p>
+        <p>
+            <strong>İletişim:</strong>
+            <a href="mailto:burakyagizturkmen@hotmail.com">
+                burakyagizturkmen@hotmail.com
+            </a>
+        </p>
+        <p>
+            <strong>Uygulama paket adı:</strong>
+            com.bytburak.nakbul
+        </p>
+    </div>
+
+    <p class="summary">
+        Bu Gizlilik Politikası, NakBul Android uygulamasında kullanıcı
+        verilerinin nasıl toplandığını, kullanıldığını, saklandığını ve
+        paylaşılabileceğini açıklar.
+    </p>
+
+    <h2>1. İşlediğimiz bilgiler</h2>
+
+    <h3>Hesap ve profil bilgileri</h3>
+
+    <p>Kayıt sırasında aşağıdaki bilgiler işlenebilir:</p>
+
+    <ul>
+        <li>Ad ve soyad</li>
+        <li>Telefon numarası</li>
+        <li>E-posta adresi</li>
+        <li>Kullanıcı rolü</li>
+        <li>Kullanıcı kimliği</li>
+        <li>Kayıt tarihi</li>
+        <li>Kullanım koşullarının kabul edilip edilmediği</li>
+    </ul>
+
+    <p>
+        E-posta adresi ve parola, hesap oluşturma ve oturum açma
+        işlemleri için Google Firebase Authentication tarafından işlenir.
+        Parolalar uygulamanın Cloud Firestore veritabanında açık şekilde
+        saklanmaz.
+    </p>
+
+    <h3>Yük ilanı bilgileri</h3>
+
+    <p>İlan oluşturulduğunda aşağıdaki bilgiler işlenebilir:</p>
+
+    <ul>
+        <li>İlan başlığı ve açıklaması</li>
+        <li>Yük türü, ağırlığı ve hacmi</li>
+        <li>Palet sayısı</li>
+        <li>İstenen araç türü</li>
+        <li>Komple veya parsiyel taşıma bilgisi</li>
+        <li>Gümrüklü veya gümrüksüz yük bilgisi</li>
+        <li>Yükün hazır olacağı tarih</li>
+        <li>Kalkış ve varış adresleri</li>
+        <li>Kalkış ve varış koordinatları</li>
+        <li>Karayolu mesafesi</li>
+        <li>Tahmini taşıma fiyatı</li>
+        <li>Ödemenin kime ait olduğu</li>
+        <li>Ödeme şartları ve ödeme açıklaması</li>
+        <li>İlan durumu</li>
+    </ul>
+
+    <p>
+        İlanlar kullanıcı hesabıyla ilişkilendirilir ve uygulamadaki
+        ilgili kullanıcılara gösterilebilir.
+    </p>
+
+    <h3>Teklif bilgileri</h3>
+
+    <p>Teklif işlemlerinde aşağıdaki bilgiler işlenebilir:</p>
+
+    <ul>
+        <li>Teklif tutarı</li>
+        <li>Teklif açıklaması</li>
+        <li>Teklif durumu</li>
+        <li>İlgili ilan kimliği</li>
+        <li>Teklif veren kullanıcı kimliği</li>
+        <li>İlan sahibi kullanıcı kimliği</li>
+        <li>Teklif oluşturma ve güncelleme tarihleri</li>
+    </ul>
+
+    <p>
+        Teklif bilgileri temel olarak teklif veren kullanıcı ve ilan
+        sahibi tarafından görüntülenebilir.
+    </p>
+
+    <h3>Konum ve taşıma takip bilgileri</h3>
+
+    <p>
+        Uygulama, aktif taşıma sırasında taşıyıcının izniyle cihazın
+        yaklaşık veya hassas konumuna erişebilir.
+    </p>
+
+    <p>İşlenebilecek konum bilgileri:</p>
+
+    <ul>
+        <li>Enlem ve boylam</li>
+        <li>Konum doğruluğu</li>
+        <li>Hareket hızı</li>
+        <li>Konum kayıt zamanı</li>
+        <li>Taşımanın takip durumu</li>
+        <li>Konum geçmişi</li>
+    </ul>
+
+    <p>
+        Konum takibi yalnızca ilgili taşıma için başlatıldığında çalışır.
+        Aktif konum bilgileri ilan sahibi ve kabul edilen taşıyıcı
+        tarafından görüntülenebilir.
+    </p>
+
+    <p>
+        Uygulama, konum güncellemelerinin devam edebilmesi için ön planda
+        çalışan konum hizmeti kullanabilir. Konum izni reddedilirse konum
+        takibi çalışmaz ancak konum gerektirmeyen özellikler kullanılabilir.
+    </p>
+
+    <h3>Harita, adres ve rota bilgileri</h3>
+
+    <ul>
+        <li>
+            Adres arama metinleri Photon veya Nominatim hizmetlerine
+            gönderilebilir.
+        </li>
+        <li>
+            Seçilen kalkış ve varış koordinatları rota hesaplaması için
+            OSRM hizmetine gönderilebilir.
+        </li>
+        <li>
+            Harita görüntülemek için Stadia Maps hizmetine istek
+            gönderilebilir.
+        </li>
+        <li>
+            Tahmini taşıma fiyatını hesaplamak için EPDK tarafından
+            sağlanan akaryakıt fiyatları kullanılabilir.
+        </li>
+    </ul>
+
+    <p>
+        Bu hizmetler istekleri işlerken IP adresi, bağlantı bilgileri ve
+        istek zamanı gibi teknik bilgileri kendi politikalarına göre
+        işleyebilir.
+    </p>
+
+    <h3>Bildirim bilgileri</h3>
+
+    <p>Uygulama aşağıdaki durumlarda bildirim gösterebilir:</p>
+
+    <ul>
+        <li>Yeni teklif geldiğinde</li>
+        <li>Teklif kabul edildiğinde</li>
+        <li>Teklif reddedildiğinde</li>
+        <li>Teklif durumu değiştiğinde</li>
+    </ul>
+
+    <p>
+        Bildirim izninin reddedilmesi uygulamanın diğer temel
+        özelliklerini engellemez.
+    </p>
+
+    <h3>Teknik bilgiler</h3>
+
+    <p>
+        Firebase ve kullanılan harici hizmetler aşağıdaki teknik
+        bilgileri otomatik olarak işleyebilir:
+    </p>
+
+    <ul>
+        <li>IP adresi</li>
+        <li>Cihaz ve işletim sistemi bilgileri</li>
+        <li>Uygulama sürümü</li>
+        <li>Bağlantı ve hata kayıtları</li>
+        <li>İstek tarih ve saatleri</li>
+    </ul>
+
+    <h2>2. Verileri kullanma amaçlarımız</h2>
+
+    <p>Veriler aşağıdaki amaçlarla kullanılabilir:</p>
+
+    <ul>
+        <li>Kullanıcı hesabı oluşturmak ve oturum açılmasını sağlamak</li>
+        <li>Kullanıcı rollerini ve erişim yetkilerini yönetmek</li>
+        <li>Yük ilanlarını oluşturmak, güncellemek ve görüntülemek</li>
+        <li>Teklif oluşturmak, kabul etmek veya reddetmek</li>
+        <li>Harita göstermek ve karayolu mesafesini hesaplamak</li>
+        <li>Yakıt fiyatına göre tahmini taşıma ücreti oluşturmak</li>
+        <li>Aktif taşıma konumunu ilgili taraflara göstermek</li>
+        <li>Teklif ve taşıma bildirimleri göstermek</li>
+        <li>Güvenliği sağlamak ve uygulamayı geliştirmek</li>
+    </ul>
+
+    <h2>3. Verilerin paylaşılması</h2>
+
+    <p>
+        Kullanıcı verileri satılmaz veya reklam amacıyla üçüncü kişilere
+        aktarılmaz.
+    </p>
+
+    <p>
+        Uygulamanın çalışması için aşağıdaki hizmet sağlayıcılarla gerekli
+        bilgiler paylaşılabilir:
+    </p>
+
+    <ul>
+        <li>
+            <strong>Google Firebase Authentication:</strong>
+            Hesap oluşturma ve giriş işlemleri
+        </li>
+        <li>
+            <strong>Google Cloud Firestore:</strong>
+            Profil, ilan, teklif, bildirim ve taşıma kayıtları
+        </li>
+        <li>
+            <strong>Photon ve Nominatim:</strong>
+            Adres arama
+        </li>
+        <li>
+            <strong>OSRM:</strong>
+            Mesafe ve rota hesaplama
+        </li>
+        <li>
+            <strong>Stadia Maps:</strong>
+            Harita görüntüleme
+        </li>
+        <li>
+            <strong>EPDK:</strong>
+            Güncel akaryakıt fiyatı alma
+        </li>
+    </ul>
+
+    <p>
+        Yasal bir yükümlülük veya yetkili makam talebi bulunması
+        durumunda gerekli bilgiler mevzuata uygun olarak paylaşılabilir.
+    </p>
+
+    <h2>4. Verilerin saklanması</h2>
+
+    <p>
+        Hesap, profil, ilan ve teklif bilgileri kullanıcı hesabı aktif
+        olduğu sürece veya hizmetin sunulması için gerekli olduğu müddetçe
+        saklanabilir.
+    </p>
+
+    <p>
+        Konum kayıtları, taşıma takibi hizmetinin sağlanması ve ilgili
+        işlemlerin doğrulanması amacıyla saklanabilir.
+    </p>
+
+    <p>
+        Hesap veya veri silme talebi alındığında, yasal ya da teknik olarak
+        saklanması zorunlu olmayan veriler makul süre içerisinde silinir.
+        Yedek sistemlerdeki kayıtların tamamen kaldırılması ek süre
+        gerektirebilir.
+    </p>
+
+    <h2>5. Hesap ve veri silme</h2>
+
+    <p>
+        Hesabınızın ve ilişkili verilerinizin silinmesini aşağıdaki
+        sayfadan talep edebilirsiniz:
+    </p>
+
+    <p>
+        <a href="hesap-silme.html">
+            Hesap silme talebi oluştur
+        </a>
+    </p>
+
+    <p>
+        Ayrıca talebinizi
+        <a href="mailto:burakyagizturkmen@hotmail.com">
+            burakyagizturkmen@hotmail.com
+        </a>
+        adresine gönderebilirsiniz.
+    </p>
+
+    <p>Aşağıdaki konularda bizimle iletişime geçebilirsiniz:</p>
+
+    <ul>
+        <li>Verilerinize erişme</li>
+        <li>Yanlış veya eksik bilgileri düzeltme</li>
+        <li>Hesabınızın ve verilerinizin silinmesini isteme</li>
+        <li>Konum veya bildirim izinlerini geri çekme</li>
+        <li>Gizlilikle ilgili soru veya şikâyet iletme</li>
+    </ul>
+
+    <p>
+        Konum ve bildirim izinleri cihazın Android ayarlarından
+        kapatılabilir.
+    </p>
+
+    <h2>6. Veri güvenliği</h2>
+
+    <p>
+        NakBul; Firebase ve harici hizmetlerle HTTPS üzerinden iletişim
+        kurar. Firestore güvenlik kurallarıyla kullanıcıların yalnızca
+        yetkili oldukları verilere erişmesi amaçlanır.
+    </p>
+
+    <p>
+        Bununla birlikte internet üzerinden yapılan hiçbir aktarım veya
+        elektronik saklama yöntemi tamamen güvenli değildir.
+    </p>
+
+    <h2>7. Çocukların gizliliği</h2>
+
+    <p>
+        NakBul çocuklara yönelik olarak tasarlanmamıştır. Kullanıcının,
+        geçerli mevzuata göre uygulamayı kullanmak için gereken yaş ve
+        hukuki yeterlilik şartlarını karşılaması gerekir.
+    </p>
+
+    <h2>8. Politikadaki değişiklikler</h2>
+
+    <p>
+        Bu politika, uygulamanın özellikleri veya yasal gereklilikler
+        değiştiğinde güncellenebilir. Değişiklikler bu sayfada yayımlanır
+        ve yürürlük tarihi değiştirilir.
+    </p>
+
+    <h2>9. İletişim</h2>
+
+    <p>
+        <strong>Geliştirici:</strong> Harun Orhan
+    </p>
+
+    <p>
+        <strong>E-posta:</strong>
+        <a href="mailto:burakyagizturkmen@hotmail.com">
+            burakyagizturkmen@hotmail.com
+        </a>
+    </p>
+
+    <p>
+        <a href="index.html">NakBul ana sayfasına dön</a>
+    </p>
+</main>
+
+<footer>
+    © 2026 NakBul. Tüm hakları saklıdır.
+</footer>
+</body>
+</html>
