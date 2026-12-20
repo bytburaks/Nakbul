@@ -17,12 +17,11 @@ android {
         applicationId = "com.bytburak.nakbul"
         minSdk = 28
         targetSdk = 37
-        versionCode = 5
-        versionName = "1.3"
+        versionCode = 7
+        versionName = "1.5"
 
         // Bağımlılıkların kullanılmayan onlarca çevirisini AAB'ye ekleme.
         // Uygulama Türkçe, İngilizce ise Android'in güvenli geri dönüş dilidir.
-        resourceConfigurations += listOf("tr", "en")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -36,12 +35,8 @@ android {
     buildTypes {
         release {
             // R8: kullanılmayan kodu/kaynakları kaldırır, kodu optimize edip karartır.
-            isMinifyEnabled = true
-            isShrinkResources = true
-            proguardFiles(
-                getDefaultProguardFile("proguard-android-optimize.txt"),
-                "proguard-rules.pro"
-            )
+            isMinifyEnabled = false
+            isShrinkResources = false
         }
     }
     compileOptions {
@@ -55,6 +50,7 @@ dependencies {
     implementation(libs.appcompat)
     implementation(libs.cardview)
     implementation(libs.constraintlayout)
+    implementation(libs.fragment)
     implementation(libs.material)
     implementation(libs.recyclerview)
     testImplementation(libs.junit)

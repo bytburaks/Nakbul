@@ -4,6 +4,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.Toast;
+import android.util.Log;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.IntentSenderRequest;
@@ -56,9 +57,15 @@ public class MainActivity extends AppCompatActivity {
                 }
         );
 
-        appUpdateManager = AppUpdateManagerFactory.create(this);
-        appUpdateManager.registerListener(updateListener);
-        checkForAppUpdate();
+        try {
+            appUpdateManager = AppUpdateManagerFactory.create(this);
+            appUpdateManager.registerListener(updateListener);
+            checkForAppUpdate();
+        } catch (RuntimeException exception) {
+            // Play dışından kurulan test paketlerinde güncelleme servisi hata verebilir.
+            appUpdateManager = null;
+            Log.e("NakbulUpdate", "Uygulama güncelleme servisi başlatılamadı", exception);
+        }
 
         Button btnLogin = findViewById(R.id.btnLogin);
         btnLogin.setOnClickListener(v -> {

@@ -33,12 +33,18 @@ public class DriverLocationService extends Service implements LocationListener {
     private static final int NOTIFICATION_ID = 4102;
     private static final long LOCATION_INTERVAL_MS = 5 * 60 * 1000L;
     private static final long HISTORY_INTERVAL_MS = 10 * 60 * 1000L;
+    private static final float PICKUP_RADIUS_METERS = 500f;
     private LocationManager locationManager;
     private FirebaseFirestore db;
     private String loadId;
     private String driverId;
     private long lastUploadAt;
     private long lastHistoryAt;
+    private Double pickupLatitude;
+    private Double pickupLongitude;
+    private String ownerId;
+    private boolean pickupEntered;
+    private boolean pickupPassedAlerted;
 
     @Override public void onCreate() {
         super.onCreate();
@@ -76,7 +82,16 @@ public class DriverLocationService extends Service implements LocationListener {
                 stopTracking();
                 return;
             }
-            requestUpdates();
+            pickupLatitude = document.getDouble("originLatitude");
+            pickupLongitude = document.getDouble("originLongitude");
+            ownerId = document.getString("ownerId");
+            db.collection("active_transports").document(loadId).get()
+                    .addOnSuccessListener(tracking -> {
+                        pickupEntered = Boolean.TRUE.equals(tracking.getBoolean("pickupEntered"));
+                        pickupPassedAlerted = Boolean.TRUE.equals(tracking.getBoolean("pickupPassedAlerted"));
+                        requestUpdates();
+                    })
+                    .addOnFailureListener(error -> requestUpdates());
         }).addOnFailureListener(error -> stopTracking());
     }
 
@@ -106,12 +121,36 @@ public class DriverLocationService extends Service implements LocationListener {
         latest.put("loadId", loadId);
         latest.put("driverId", driverId);
         latest.put("trackingActive", true);
-        db.collection("active_transports").document(loadId).set(latest);
+        db.collection("active_transports").document(loadId).set(latest, SetOptions.merge());
+        checkPickupPass(location);
 
         if (now - lastHistoryAt >= HISTORY_INTERVAL_MS) {
             lastHistoryAt = now;
             db.collection("active_transports").document(loadId)
                     .collection("location_history").add(locationValues(location));
+        }
+    }
+
+    private void checkPickupPass(Location location) {
+        if (pickupLatitude == null || pickupLongitude == null || ownerId == null
+                || pickupPassedAlerted || location.getAccuracy() > 100f) return;
+        float[] distance = new float[1];
+        Location.distanceBetween(location.getLatitude(), location.getLongitude(),
+                pickupLatitude, pickupLongitude, distance);
+        if (distance[0] <= PICKUP_RADIUS_METERS) {
+            if (!pickupEntered) {
+                pickupEntered = true;
+                db.collection("active_transports").document(loadId)
+                        .update("pickupEntered", true);
+            }
+        } else if (pickupEntered) {
+            pickupPassedAlerted = true;
+            db.collection("active_transports").document(loadId)
+                    .update("pickupPassedAlerted", true)
+                    .addOnSuccessListener(ignored -> FirestoreNotificationManager.create(
+                            "pickup_passed_" + loadId, ownerId, driverId, null, loadId,
+                            "pickup_passed", "Şoför yük alma yerini geçti",
+                            "Şoför yük alma yerinin 500 metre çevresinden ayrıldı."));
         }
     }
 

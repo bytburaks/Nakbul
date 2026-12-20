@@ -1,6 +1,7 @@
 package com.bytburak.nakbul;
 
 import android.app.Application;
+import android.util.Log;
 
 import com.google.firebase.auth.FirebaseAuth;
 
@@ -13,15 +14,24 @@ public class NakbulApplication extends Application {
         super.onCreate();
 
         authStateListener = firebaseAuth -> {
-            if (firebaseAuth.getCurrentUser() == null) {
-                FirestoreNotificationManager.stop();
-                return;
-            }
+            try {
+                if (firebaseAuth.getCurrentUser() == null) {
+                    FirestoreNotificationManager.stop();
+                    return;
+                }
 
-            FirestoreNotificationManager.start(this);
-            FirestoreNotificationManager.scheduleBackgroundChecks(this);
+                FirestoreNotificationManager.start(this);
+                FirestoreNotificationManager.scheduleBackgroundChecks(this);
+            } catch (RuntimeException exception) {
+                // Bildirim altyapısındaki bir hata uygulamanın açılışını engellememeli.
+                Log.e("NakbulApplication", "Bildirim sistemi başlatılamadı", exception);
+            }
         };
 
-        FirebaseAuth.getInstance().addAuthStateListener(authStateListener);
+        try {
+            FirebaseAuth.getInstance().addAuthStateListener(authStateListener);
+        } catch (RuntimeException exception) {
+            Log.e("NakbulApplication", "Firebase başlatılamadı", exception);
+        }
     }
 }
