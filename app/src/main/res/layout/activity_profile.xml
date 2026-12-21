@@ -1,106 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/profileRoot"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:fillViewport="true">
-
-    <LinearLayout
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:id="@+id/profileRoot" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/surface_light" android:orientation="vertical">
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:fillViewport="true">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@color/navy" android:gravity="center_vertical" android:orientation="horizontal" android:padding="20dp">
+            <TextView android:id="@+id/profileBack" android:layout_width="42dp" android:layout_height="42dp" android:gravity="center" android:contentDescription="@string/profile_back" android:text="←" android:textColor="@color/white" android:textSize="25sp" />
+            <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_marginStart="10dp" android:layout_weight="1" android:orientation="vertical">
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:accessibilityHeading="true" android:text="@string/profile_title" android:textColor="@color/white" android:textSize="23sp" android:textStyle="bold" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="3dp" android:text="Hesap bilgilerinizi görüntüleyin." android:textColor="@color/header_muted" android:textSize="13sp" />
+            </LinearLayout>
+        </LinearLayout>
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_margin="20dp" android:background="@drawable/bg_freight_card" android:orientation="vertical" android:padding="20dp">
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:labelFor="@id/profileName" android:text="@string/profile_name" android:textColor="@color/text_secondary" android:textSize="13sp" />
+            <TextView android:id="@+id/profileName" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="20dp" android:text="@string/profile_empty" android:textColor="@color/navy" android:textSize="17sp" android:textStyle="bold" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:labelFor="@id/profileEmail" android:text="@string/profile_email" android:textColor="@color/text_secondary" android:textSize="13sp" />
+            <TextView android:id="@+id/profileEmail" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="20dp" android:text="@string/profile_empty" android:textColor="@color/navy" android:textSize="17sp" android:textStyle="bold" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:labelFor="@id/profilePhone" android:text="@string/profile_phone" android:textColor="@color/text_secondary" android:textSize="13sp" />
+            <TextView android:id="@+id/profilePhone" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="20dp" android:text="@string/profile_empty" android:textColor="@color/navy" android:textSize="17sp" android:textStyle="bold" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:labelFor="@id/profileRole" android:text="@string/profile_role" android:textColor="@color/text_secondary" android:textSize="13sp" />
+            <TextView android:id="@+id/profileRole" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/profile_empty" android:textColor="@color/navy" android:textSize="17sp" android:textStyle="bold" />
+        </LinearLayout>
+        <TextView android:id="@+id/profileStatus" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="20dp" android:layout_marginEnd="20dp" android:accessibilityLiveRegion="polite" android:textColor="@color/text_secondary" android:visibility="gone" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/profileDelete" style="@style/Widget.MaterialComponents.Button.OutlinedButton" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginStart="20dp" android:layout_marginTop="8dp" android:layout_marginEnd="20dp" android:layout_marginBottom="24dp" android:text="@string/profile_delete" android:textColor="?attr/colorError" />
+    </LinearLayout>
+    </ScrollView>
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottomNavigation"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="24dp">
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/profileBack"
-            style="@style/Widget.MaterialComponents.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/profile_back" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:layout_marginBottom="24dp"
-            android:text="@string/profile_title"
-            android:accessibilityHeading="true"
-            android:textAppearance="?attr/textAppearanceHeadline4" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:labelFor="@id/profileName"
-            android:text="@string/profile_name"
-            android:textAppearance="?attr/textAppearanceSubtitle2" />
-
-        <TextView
-            android:id="@+id/profileName"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="18dp"
-            android:text="@string/profile_empty"
-            android:textAppearance="?attr/textAppearanceBody1" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:labelFor="@id/profileEmail"
-            android:text="@string/profile_email"
-            android:textAppearance="?attr/textAppearanceSubtitle2" />
-
-        <TextView
-            android:id="@+id/profileEmail"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="18dp"
-            android:text="@string/profile_empty"
-            android:textAppearance="?attr/textAppearanceBody1" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:labelFor="@id/profilePhone"
-            android:text="@string/profile_phone"
-            android:textAppearance="?attr/textAppearanceSubtitle2" />
-
-        <TextView
-            android:id="@+id/profilePhone"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="18dp"
-            android:text="@string/profile_empty"
-            android:textAppearance="?attr/textAppearanceBody1" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:labelFor="@id/profileRole"
-            android:text="@string/profile_role"
-            android:textAppearance="?attr/textAppearanceSubtitle2" />
-
-        <TextView
-            android:id="@+id/profileRole"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="18dp"
-            android:text="@string/profile_empty"
-            android:textAppearance="?attr/textAppearanceBody1" />
-
-        <TextView
-            android:id="@+id/profileStatus"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:accessibilityLiveRegion="polite"
-            android:visibility="gone" />
-
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/profileDelete"
-            style="@style/Widget.MaterialComponents.Button.OutlinedButton"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:text="@string/profile_delete"
-            android:textColor="?attr/colorError" />
-    </LinearLayout>
-</ScrollView>
+        android:background="@color/white"
+        android:visibility="gone"
+        app:itemHorizontalTranslationEnabled="false"
+        app:itemIconTint="@color/nav_item_colors"
+        app:itemTextColor="@color/nav_item_colors"
+        app:labelVisibilityMode="labeled"
+        app:menu="@menu/driver_bottom_menu" />
+</LinearLayout>

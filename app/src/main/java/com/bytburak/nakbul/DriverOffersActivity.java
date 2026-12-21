@@ -42,6 +42,7 @@ public class DriverOffersActivity
         setContentView(
                 R.layout.activity_driver_offers
         );
+        DriverNavigation.setup(this, R.id.nav_offers);
 
         NotificationPermissionHelper.requestIfNeeded(this);
         FirestoreNotificationManager.start(this);

@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="#F5F7FA"
@@ -38,10 +39,21 @@
         android:orientation="vertical"
         android:padding="20dp">
 
+        <EditText
+            android:id="@+id/etRouteSearch"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:background="@drawable/bg_freight_card"
+            android:hint="Nereden, nereye yük arıyorsun?"
+            android:inputType="text"
+            android:padding="12dp"
+            android:singleLine="true" />
+
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:text="Araç Kapasiteniz"
+            android:layout_marginTop="18dp"
             android:textColor="#0F2942"
             android:textSize="18sp"
             android:textStyle="bold" />
@@ -122,4 +134,15 @@
         android:paddingStart="20dp"
         android:paddingEnd="20dp"
         android:paddingBottom="20dp" />
+
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/bottomNavigation"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/white"
+        app:itemHorizontalTranslationEnabled="false"
+        app:itemIconTint="@color/nav_item_colors"
+        app:itemTextColor="@color/nav_item_colors"
+        app:labelVisibilityMode="labeled"
+        app:menu="@menu/driver_bottom_menu" />
 </LinearLayout>

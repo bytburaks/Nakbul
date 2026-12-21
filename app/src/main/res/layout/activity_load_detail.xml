@@ -13,6 +13,16 @@
         android:orientation="vertical"
         android:padding="20dp">
 
+        <TextView
+            android:id="@+id/btnDetailBack"
+            android:layout_width="48dp"
+            android:layout_height="48dp"
+            android:gravity="center"
+            android:contentDescription="Geri"
+            android:text="←"
+            android:textColor="@color/navy"
+            android:textSize="28sp" />
+
         <ProgressBar
             android:id="@+id/progressDetail"
             android:layout_width="40dp"

@@ -2,6 +2,8 @@ package com.bytburak.nakbul;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
 import android.view.View;
 import android.widget.Button;
 import android.widget.EditText;
@@ -22,6 +24,10 @@ public class LoadSearchActivity extends AppCompatActivity {
     private FreightAdapter adapter;
     private EditText etMaximumTonnage;
     private EditText etMaximumPallets;
+    private EditText etRouteSearch;
+    private boolean capacityEnabled;
+    private double maximumTonnage;
+    private int maximumPallets;
     private TextView tvSearchResult;
     private ListenerRegistration loadsListener;
 
@@ -29,8 +35,15 @@ public class LoadSearchActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_load_search);
+        DriverNavigation.setup(this, R.id.nav_search);
         etMaximumTonnage = findViewById(R.id.etMaximumTonnage);
         etMaximumPallets = findViewById(R.id.etMaximumPallets);
+        etRouteSearch = findViewById(R.id.etRouteSearch);
+        etRouteSearch.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) { }
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) { refreshResults(); }
+            @Override public void afterTextChanged(Editable s) { }
+        });
         tvSearchResult = findViewById(R.id.tvSearchResult);
         RecyclerView rvSearchLoads = findViewById(R.id.rvSearchLoads);
         Button btnApplyCapacity = findViewById(R.id.btnApplyCapacity);
@@ -50,7 +63,9 @@ public class LoadSearchActivity extends AppCompatActivity {
         btnClearCapacity.setOnClickListener(view -> {
             etMaximumTonnage.setText("");
             etMaximumPallets.setText("");
-            showAllLoads();
+            etRouteSearch.setText("");
+            capacityEnabled = false;
+            refreshResults();
         });
     }
 
@@ -74,7 +89,7 @@ public class LoadSearchActivity extends AppCompatActivity {
                             allLoads.add(createFreight(document));
                         }
                     }
-                    showAllLoads();
+                    refreshResults();
                 });
     }
 
@@ -107,22 +122,24 @@ public class LoadSearchActivity extends AppCompatActivity {
         String tonText = etMaximumTonnage.getText().toString().trim().replace(',', '.');
         String palletText = etMaximumPallets.getText().toString().trim();
         try {
-            double maximumTonnage = Double.parseDouble(tonText);
-            int maximumPallets = Integer.parseInt(palletText);
+            maximumTonnage = Double.parseDouble(tonText);
+            maximumPallets = Integer.parseInt(palletText);
             if (maximumTonnage <= 0 || maximumPallets <= 0) throw new NumberFormatException();
-            visibleLoads.clear();
-            for (FreightListing freight : allLoads) {
-                if (freight.fitsCapacity(maximumTonnage, maximumPallets)) visibleLoads.add(freight);
-            }
-            updateResultText();
+            capacityEnabled = true;
+            refreshResults();
         } catch (NumberFormatException exception) {
             Toast.makeText(this, "Geçerli ton ve palet kapasitesi girin.", Toast.LENGTH_SHORT).show();
         }
     }
 
-    private void showAllLoads() {
+    private void refreshResults() {
         visibleLoads.clear();
-        visibleLoads.addAll(allLoads);
+        String query = etRouteSearch.getText().toString().trim().toLowerCase(java.util.Locale.forLanguageTag("tr-TR"));
+        for (FreightListing freight : allLoads) {
+            if (capacityEnabled && !freight.fitsCapacity(maximumTonnage, maximumPallets)) continue;
+            if (!freight.getRoute().toLowerCase(java.util.Locale.forLanguageTag("tr-TR")).contains(query)) continue;
+            visibleLoads.add(freight);
+        }
         updateResultText();
     }
 

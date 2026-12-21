@@ -37,6 +37,10 @@ public class ProfileActivity extends AppCompatActivity {
         }
 
         setContentView(R.layout.activity_profile);
+        if (getIntent().getBooleanExtra("driver_navigation", false)) {
+            findViewById(R.id.bottomNavigation).setVisibility(View.VISIBLE);
+            DriverNavigation.setup(this, R.id.nav_profile);
+        }
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.profileRoot), (view, insets) -> {
             androidx.core.graphics.Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
             view.setPadding(bars.left, bars.top, bars.right, bars.bottom);

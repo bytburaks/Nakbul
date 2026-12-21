@@ -16,6 +16,7 @@ import android.widget.LinearLayout;
 import android.text.InputType;
 import android.widget.TextView;
 import android.widget.Toast;
+import android.view.View;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
@@ -57,6 +58,8 @@ public class DriverDashboardActivity extends AppCompatActivity {
     private FirebaseAuth auth;
     private ListenerRegistration freightListener;
     private ListenerRegistration offersCountListener;
+    private ListenerRegistration notificationsListener;
+    private final java.util.Set<String> visibleNotificationIds = new java.util.HashSet<>();
 
     private LocationManager locationManager;
     private LocationListener oneTimeLocationListener;
@@ -73,7 +76,7 @@ public class DriverDashboardActivity extends AppCompatActivity {
         FirestoreNotificationManager.scheduleBackgroundChecks(this);
 
         findViewById(R.id.openProfile).setOnClickListener(view ->
-                startActivity(new Intent(this, ProfileActivity.class))
+                openDriverProfile()
         );
 
         tvWelcome = findViewById(R.id.tvWelcome);
@@ -98,8 +101,15 @@ public class DriverDashboardActivity extends AppCompatActivity {
 
         etLoadSearch.setFocusable(false);
         etLoadSearch.setOnClickListener(view -> openLoadSearch());
+        findViewById(R.id.tvAllLoads).setOnClickListener(view -> openLoadSearch());
 
-        ivDriverNotifications.setOnClickListener(view -> openDriverOffers());
+        ivDriverNotifications.setOnClickListener(view -> {
+            getPreferences(MODE_PRIVATE).edit()
+                    .putStringSet("seen_notifications", new java.util.HashSet<>(visibleNotificationIds))
+                    .apply();
+            findViewById(R.id.driverNotificationDot).setVisibility(View.GONE);
+            openDriverOffers();
+        });
         requestDriverLocation();
     }
 
@@ -127,6 +137,7 @@ public class DriverDashboardActivity extends AppCompatActivity {
         super.onStart();
         loadActiveFreights();
         listenDriverOfferCount();
+        listenUnreadNotifications();
     }
 
     @Override
@@ -582,7 +593,7 @@ public class DriverDashboardActivity extends AppCompatActivity {
             }
 
             if (id == R.id.nav_profile) {
-                startActivity(new Intent(this, ProfileActivity.class));
+                openDriverProfile();
                 return false;
             }
 
@@ -592,6 +603,12 @@ public class DriverDashboardActivity extends AppCompatActivity {
 
     private void openDriverOffers() {
         startActivity(new Intent(this, DriverOffersActivity.class));
+    }
+
+    private void openDriverProfile() {
+        Intent intent = new Intent(this, ProfileActivity.class);
+        intent.putExtra("driver_navigation", true);
+        startActivity(intent);
     }
 
     private void openLoadSearch() {
@@ -630,15 +647,30 @@ public class DriverDashboardActivity extends AppCompatActivity {
         if (resultCount > 0) {
             bottomNavigation.getOrCreateBadge(R.id.nav_offers).setNumber(resultCount);
             bottomNavigation.getOrCreateBadge(R.id.nav_offers).setVisible(true);
-            ivDriverNotifications.setColorFilter(Color.rgb(255, 122, 0));
-            ivDriverNotifications.setContentDescription(
-                    resultCount + " sonuçlanan teklif var"
-            );
         } else {
             bottomNavigation.removeBadge(R.id.nav_offers);
-            ivDriverNotifications.setColorFilter(Color.WHITE);
-            ivDriverNotifications.setContentDescription("Bildirimler");
         }
+    }
+
+    private void listenUnreadNotifications() {
+        String uid = auth.getUid();
+        if (uid == null) return;
+        if (notificationsListener != null) notificationsListener.remove();
+        notificationsListener = db.collection("notifications")
+                .whereEqualTo("recipientId", uid)
+                .addSnapshotListener((snapshot, error) -> {
+                    if (error != null || snapshot == null) return;
+                    boolean unread = false;
+                    visibleNotificationIds.clear();
+                    java.util.Set<String> seen = getPreferences(MODE_PRIVATE)
+                            .getStringSet("seen_notifications", java.util.Collections.emptySet());
+                    for (DocumentSnapshot document : snapshot.getDocuments()) {
+                        visibleNotificationIds.add(document.getId());
+                        if (!seen.contains(document.getId())) unread = true;
+                    }
+                    findViewById(R.id.driverNotificationDot)
+                            .setVisibility(unread ? View.VISIBLE : View.GONE);
+                });
     }
 
     private String safeText(String value) {
@@ -678,6 +710,10 @@ public class DriverDashboardActivity extends AppCompatActivity {
         if (offersCountListener != null) {
             offersCountListener.remove();
             offersCountListener = null;
+        }
+        if (notificationsListener != null) {
+            notificationsListener.remove();
+            notificationsListener = null;
         }
 
         removeLocationUpdates();

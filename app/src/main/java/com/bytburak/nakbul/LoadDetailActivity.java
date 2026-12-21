@@ -81,6 +81,7 @@ public class LoadDetailActivity extends AppCompatActivity {
         );
 
         setContentView(R.layout.activity_load_detail);
+        findViewById(R.id.btnDetailBack).setOnClickListener(view -> finish());
 
         tvDetailTitle = findViewById(
                 R.id.tvDetailTitle
