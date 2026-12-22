@@ -46,6 +46,7 @@ public class OwnerOffersActivity
         setContentView(
                 R.layout.activity_owner_offers
         );
+        OwnerNavigation.setup(this, R.id.owner_nav_offers);
 
         NotificationPermissionHelper.requestIfNeeded(this);
         FirestoreNotificationManager.start(this);

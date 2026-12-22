@@ -40,6 +40,9 @@ public class ProfileActivity extends AppCompatActivity {
         if (getIntent().getBooleanExtra("driver_navigation", false)) {
             findViewById(R.id.bottomNavigation).setVisibility(View.VISIBLE);
             DriverNavigation.setup(this, R.id.nav_profile);
+        } else if (getIntent().getBooleanExtra("owner_navigation", false)) {
+            findViewById(R.id.ownerBottomNav).setVisibility(View.VISIBLE);
+            OwnerNavigation.setup(this, R.id.owner_nav_profile);
         }
         ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.profileRoot), (view, insets) -> {
             androidx.core.graphics.Insets bars = insets.getInsets(WindowInsetsCompat.Type.systemBars());

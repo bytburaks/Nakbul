@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent" android:layout_height="match_parent"
     android:background="#F5F7FA" android:orientation="vertical">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
@@ -19,6 +20,11 @@
         android:paddingStart="20dp" android:paddingTop="16dp" android:paddingEnd="20dp"
         android:paddingBottom="10dp" android:text="Aktif ve geçmiş yük ilanlarını buradan yönetebilirsin."
         android:textColor="#68788C" android:textSize="14sp"/>
+    <TextView android:id="@+id/tvOwnerActiveSummary"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:paddingStart="20dp" android:paddingTop="4dp" android:paddingEnd="20dp"
+        android:paddingBottom="10dp" android:text="Aktif ilanlar: 0"
+        android:textColor="@color/navy" android:textSize="18sp" android:textStyle="bold" />
     <TextView android:id="@+id/tvNoOwnerLoads" android:layout_width="match_parent"
         android:layout_height="wrap_content" android:gravity="center" android:padding="30dp"
         android:text="Henüz ilanın bulunmuyor." android:textColor="#68788C" android:visibility="gone"/>
@@ -26,4 +32,10 @@
         android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
         android:clipToPadding="false" android:paddingStart="20dp" android:paddingEnd="20dp"
         android:paddingBottom="20dp"/>
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/ownerBottomNav" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:background="@color/white"
+        app:itemHorizontalTranslationEnabled="false" app:labelVisibilityMode="labeled"
+        app:itemIconTint="@color/nav_item_colors" app:itemTextColor="@color/nav_item_colors"
+        app:menu="@menu/owner_bottom_menu" />
 </LinearLayout>

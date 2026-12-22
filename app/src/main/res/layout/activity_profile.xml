@@ -34,4 +34,11 @@
         app:itemTextColor="@color/nav_item_colors"
         app:labelVisibilityMode="labeled"
         app:menu="@menu/driver_bottom_menu" />
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/ownerBottomNav"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:background="@color/white" android:visibility="gone"
+        app:itemHorizontalTranslationEnabled="false" app:labelVisibilityMode="labeled"
+        app:itemIconTint="@color/nav_item_colors" app:itemTextColor="@color/nav_item_colors"
+        app:menu="@menu/owner_bottom_menu" />
 </LinearLayout>

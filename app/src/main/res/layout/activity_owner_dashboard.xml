@@ -10,7 +10,7 @@
     <LinearLayout
         android:id="@+id/ownerHeader"
         android:layout_width="0dp"
-        android:layout_height="235dp"
+        android:layout_height="190dp"
         android:background="#0F2942"
         android:orientation="vertical"
         android:padding="20dp"
@@ -80,16 +80,6 @@
             android:textColor="#C5D0DC"
             android:textSize="14sp"/>
 
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="46dp"
-            android:layout_marginTop="20dp"
-            android:background="@drawable/bg_search"
-            android:gravity="center_vertical"
-            android:paddingStart="15dp"
-            android:text="   🔍   İlan veya şehir ara..."
-            android:textColor="#8793A1"
-            android:textSize="14sp"/>
     </LinearLayout>
 
     <!-- İSTATİSTİKLER -->
@@ -115,9 +105,10 @@
             android:padding="13dp">
 
             <TextView
+                android:id="@+id/tvOwnerActiveLoads"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="3"
+                android:text="0"
                 android:textColor="#0F2942"
                 android:textSize="25sp"
                 android:textStyle="bold"/>
@@ -141,10 +132,11 @@
             android:padding="13dp">
 
             <TextView
+                android:id="@+id/tvOwnerOfferCount"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="5"
-                android:textColor="#0F2942"
+                android:text="0"
+                android:textColor="#FFFFFF"
                 android:textSize="25sp"
                 android:textStyle="bold"/>
 
@@ -153,7 +145,7 @@
                 android:layout_height="wrap_content"
                 android:layout_marginTop="5dp"
                 android:text="Gelen Teklifler"
-                android:textColor="#0F2942"
+                android:textColor="#FFFFFF"
                 android:textSize="13sp"/>
         </LinearLayout>
     </LinearLayout>

@@ -33,6 +33,7 @@ public class OwnerLoadsActivity extends AppCompatActivity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_owner_loads);
+        OwnerNavigation.setup(this, R.id.owner_nav_create);
         db = FirebaseFirestore.getInstance();
         auth = FirebaseAuth.getInstance();
         emptyView = findViewById(R.id.tvNoOwnerLoads);
@@ -72,9 +73,11 @@ public class OwnerLoadsActivity extends AppCompatActivity {
                         return;
                     }
                     items.clear();
+                    int activeCount = 0;
                     if (snapshot != null) {
                         for (DocumentSnapshot document : snapshot.getDocuments()) {
                             if (Boolean.TRUE.equals(document.getBoolean("deleted"))) continue;
+                            if ("Aktif".equalsIgnoreCase(document.getString("status"))) activeCount++;
                             String origin = safe(document.getString("origin"));
                             String destination = safe(document.getString("destination"));
                             String route = document.getString("route");
@@ -87,6 +90,11 @@ public class OwnerLoadsActivity extends AppCompatActivity {
                             items.add(item);
                         }
                     }
+                    items.sort((left, right) -> Boolean.compare(
+                            "Aktif".equalsIgnoreCase(right.getStatus()),
+                            "Aktif".equalsIgnoreCase(left.getStatus())));
+                    ((TextView) findViewById(R.id.tvOwnerActiveSummary))
+                            .setText("Aktif ilanlar: " + activeCount);
                     refresh();
                 });
     }

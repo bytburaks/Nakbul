@@ -47,7 +47,7 @@ public class OwnerDashboardActivity
         FirestoreNotificationManager.start(this);
         FirestoreNotificationManager.scheduleBackgroundChecks(this);
         findViewById(R.id.openProfile).setOnClickListener(view ->
-                startActivity(new Intent(this, ProfileActivity.class)));
+                openOwnerProfile());
 
 
         tvWelcomeOwner = findViewById(
@@ -126,7 +126,7 @@ public class OwnerDashboardActivity
                     }
 
                     if (id == R.id.owner_nav_profile) {
-                        startActivity(new Intent(this, ProfileActivity.class));
+                        openOwnerProfile();
                         return false;
                     }
 
@@ -142,6 +142,12 @@ public class OwnerDashboardActivity
                 CreateLoadActivity.class
         );
 
+        startActivity(intent);
+    }
+
+    private void openOwnerProfile() {
+        Intent intent = new Intent(this, ProfileActivity.class);
+        intent.putExtra("owner_navigation", true);
         startActivity(intent);
     }
 
@@ -217,6 +223,7 @@ public class OwnerDashboardActivity
 
                     List<FreightListing> loads =
                             new ArrayList<>();
+                    int activeCount = 0;
 
                     for (DocumentSnapshot document
                             : snapshot.getDocuments()) {
@@ -224,6 +231,10 @@ public class OwnerDashboardActivity
                         if (Boolean.TRUE.equals(document.getBoolean("deleted"))) {
                             continue;
                         }
+                        if (!"Aktif".equalsIgnoreCase(document.getString("status"))) {
+                            continue;
+                        }
+                        activeCount++;
 
                         String route =
                                 document.getString("route");
@@ -322,6 +333,7 @@ public class OwnerDashboardActivity
                             );
 
                     rvOwnerLoads.setAdapter(adapter);
+                    ((TextView) findViewById(R.id.tvOwnerActiveLoads)).setText(String.valueOf(activeCount));
                 });
     }
 
@@ -375,6 +387,8 @@ public class OwnerDashboardActivity
                                     updateOfferNotification(
                                             waitingCount
                                     );
+                                    ((TextView) findViewById(R.id.tvOwnerOfferCount))
+                                            .setText(String.valueOf(snapshot.size()));
                                 }
                         );
     }
