@@ -1,7 +1,18 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     id("com.google.gms.google-services")
 }
+
+val localProperties = Properties().apply {
+    val localFile = rootProject.file("local.properties")
+    if (localFile.isFile) localFile.inputStream().use { stream -> load(stream) }
+}
+val stadiaApiKey = providers.gradleProperty("STADIA_API_KEY").orNull
+    ?: providers.environmentVariable("STADIA_API_KEY").orNull
+    ?: localProperties.getProperty("STADIA_API_KEY", "")
+val escapedStadiaApiKey = stadiaApiKey.replace("\\", "\\\\").replace("\"", "\\\"")
 
 android {
     namespace = "com.bytburak.nakbul"
@@ -17,8 +28,8 @@ android {
         applicationId = "com.bytburak.nakbul"
         minSdk = 28
         targetSdk = 37
-        versionCode = 7
-        versionName = "1.5"
+        versionCode = 10
+        versionName = "1.8"
 
         // Bağımlılıkların kullanılmayan onlarca çevirisini AAB'ye ekleme.
         // Uygulama Türkçe, İngilizce ise Android'in güvenli geri dönüş dilidir.
@@ -28,7 +39,7 @@ android {
         buildConfigField(
             "String",
             "STADIA_API_KEY",
-            "\"1bf2f7e4-c2ce-42cb-871f-9c1486cd9822\""
+            "\"$escapedStadiaApiKey\""
         )
     }
 

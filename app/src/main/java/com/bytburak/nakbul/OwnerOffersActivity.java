@@ -298,15 +298,23 @@ public class OwnerOffersActivity
             OfferListing selectedOffer
     ) {
 
+        if (!"Bekliyor".equalsIgnoreCase(selectedOffer.getStatus())) {
+            Toast.makeText(this, "Bu teklif artık beklemede değil.", Toast.LENGTH_LONG).show();
+            return;
+        }
+
         WriteBatch batch = db.batch();
+        java.util.List<OfferListing> changedOffers = new java.util.ArrayList<>();
 
         for (OfferListing offer : offerList) {
 
             if (!selectedOffer.getLoadId().equals(
                     offer.getLoadId()
-            )) {
+            ) || !"Bekliyor".equalsIgnoreCase(offer.getStatus())) {
                 continue;
             }
+
+            changedOffers.add(offer);
 
             Map<String, Object> offerUpdate =
                     new HashMap<>();
@@ -332,6 +340,18 @@ public class OwnerOffersActivity
                             ),
                     offerUpdate
             );
+        }
+
+        boolean selectedStillPending = false;
+        for (OfferListing offer : changedOffers) {
+            if (selectedOffer.getOfferId().equals(offer.getOfferId())) {
+                selectedStillPending = true;
+                break;
+            }
+        }
+        if (!selectedStillPending) {
+            Toast.makeText(this, "Teklif listesi değişti. Yeniden deneyin.", Toast.LENGTH_LONG).show();
+            return;
         }
 
         Map<String, Object> loadUpdate =
@@ -367,13 +387,11 @@ public class OwnerOffersActivity
 
         batch.commit()
                 .addOnSuccessListener(unused -> {
-                    for (OfferListing offer : offerList) {
-                        if (selectedOffer.getLoadId().equals(offer.getLoadId())) {
-                            String status = selectedOffer.getOfferId().equals(offer.getOfferId())
-                                    ? "Kabul Edildi"
-                                    : "Reddedildi";
-                            createStatusNotification(offer, status);
-                        }
+                    for (OfferListing offer : changedOffers) {
+                        String status = selectedOffer.getOfferId().equals(offer.getOfferId())
+                                ? "Kabul Edildi"
+                                : "Reddedildi";
+                        createStatusNotification(offer, status);
                     }
                         Toast.makeText(
                                 this,

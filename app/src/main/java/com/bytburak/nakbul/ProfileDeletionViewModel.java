@@ -1,7 +1,9 @@
 package com.bytburak.nakbul;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModel;
@@ -71,11 +73,17 @@ public class ProfileDeletionViewModel extends ViewModel {
                     }
                 }
                 for (DocumentSnapshot load : assignedLoads) {
-                    transaction.update(load.getReference(),
-                            "acceptedOfferId", FieldValue.delete(),
-                            "acceptedBidderId", FieldValue.delete(),
-                            "status", "Aktif",
-                            "updatedAt", FieldValue.serverTimestamp());
+                    Map<String, Object> updates = new HashMap<>();
+                    updates.put("acceptedOfferId", FieldValue.delete());
+                    updates.put("acceptedBidderId", FieldValue.delete());
+                    updates.put("updatedAt", FieldValue.serverTimestamp());
+                    String status = load.getString("status");
+                    if (!"Tamamlandı".equals(status)
+                            && !"İptal Edildi".equals(status)
+                            && !"Silindi".equals(status)) {
+                        updates.put("status", "Aktif");
+                    }
+                    transaction.update(load.getReference(), updates);
                 }
                 return null;
             }).onSuccessTask(ignored -> clearAcceptedOffers(uid,

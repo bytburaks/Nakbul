@@ -13,3 +13,6 @@
 .externalNativeBuild
 .cxx
 local.properties
+/tests/firestore/node_modules/
+/firestore-debug.log
+/firebase-debug.log

@@ -1,0 +1,497 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // --------------------------------------------------
+    // ORTAK KONTROL FONKSİYONLARI
+    // --------------------------------------------------
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function loadExists(loadId) {
+      return exists(
+        /databases/$(database)/documents/loads/$(loadId)
+      );
+    }
+
+    function loadData(loadId) {
+      return get(
+        /databases/$(database)/documents/loads/$(loadId)
+      ).data;
+    }
+
+    function isLoadOwner(loadId) {
+      return isSignedIn()
+        && loadExists(loadId)
+        && loadData(loadId).ownerId == request.auth.uid;
+    }
+
+    function isAcceptedDriver(loadId) {
+      return isSignedIn()
+        && loadExists(loadId)
+        && loadData(loadId).acceptedBidderId == request.auth.uid;
+    }
+
+    function isLiveLoad(loadId) {
+      return loadExists(loadId)
+        && !(loadData(loadId).status in [
+          "Tamamlandı", "İptal Edildi", "Silindi"
+        ]);
+    }
+
+    function acceptedOfferMatches(loadId) {
+      let offer = getAfter(
+        /databases/$(database)/documents/offers/$(request.resource.data.acceptedOfferId)
+      ).data;
+      return offer.loadId == loadId
+        && offer.ownerId == request.auth.uid
+        && offer.bidderId == request.resource.data.acceptedBidderId
+        && offer.status == "Kabul Edildi";
+    }
+
+    /*
+     * Bildirim bilgilerinin ilgili teklifle eşleşip
+     * eşleşmediğini kontrol eder.
+     */
+    function notificationMatchesOffer(notification) {
+      let offer = get(
+        /databases/$(database)/documents/offers/$(notification.offerId)
+      ).data;
+
+      return (
+        notification.type == "new_offer"
+        && offer.bidderId == request.auth.uid
+        && offer.ownerId == notification.recipientId
+        && offer.loadId == notification.loadId
+      ) || (
+        notification.type == "offer_accepted"
+        && offer.ownerId == request.auth.uid
+        && offer.bidderId == notification.recipientId
+        && offer.loadId == notification.loadId
+        && offer.status == "Kabul Edildi"
+      ) || (
+        notification.type == "offer_rejected"
+        && offer.ownerId == request.auth.uid
+        && offer.bidderId == notification.recipientId
+        && offer.loadId == notification.loadId
+        && offer.status == "Reddedildi"
+      );
+    }
+
+    function notificationMatchesPickup(notification) {
+      return notification.type == "pickup_passed"
+        && notification.offerId == null
+        && isAcceptedDriver(notification.loadId)
+        && isLiveLoad(notification.loadId)
+        && loadData(notification.loadId).ownerId == notification.recipientId
+        && exists(/databases/$(database)/documents/active_transports/$(notification.loadId))
+        && get(/databases/$(database)/documents/active_transports/$(notification.loadId)).data.pickupPassedAlerted == true;
+    }
+
+    // --------------------------------------------------
+    // YÜK İLANLARI
+    // --------------------------------------------------
+
+    match /loads/{loadId} {
+
+      // Kullanıcı yalnızca kendi adına ilan oluşturabilir
+      allow create: if isSignedIn()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.status == "Aktif"
+        && !("acceptedBidderId" in request.resource.data)
+        && !("acceptedOfferId" in request.resource.data);
+
+      // Giriş yapan kullanıcılar ilanları görebilir
+      allow read: if isSignedIn();
+
+      // İlanı yalnızca ilan sahibi güncelleyebilir veya silebilir
+      allow update: if isSignedIn()
+        && resource.data.ownerId == request.auth.uid
+        && request.resource.data.ownerId == resource.data.ownerId
+        && request.resource.data.createdAt == resource.data.createdAt
+        && (
+          !(resource.data.status in ["Tamamlandı", "İptal Edildi", "Silindi"])
+          || request.resource.data.status == resource.data.status
+        )
+        && (
+          !request.resource.data.diff(resource.data).affectedKeys()
+            .hasAny(["acceptedBidderId", "acceptedOfferId"])
+          || (
+            !("acceptedBidderId" in resource.data)
+            && !("acceptedOfferId" in resource.data)
+            && request.resource.data.acceptedBidderId is string
+            && request.resource.data.acceptedOfferId is string
+            && request.resource.data.status == "Taşıyıcı Bulundu"
+            && acceptedOfferMatches(loadId)
+          )
+        );
+
+      // Hesabını silen kabul edilmiş taşıyıcı yalnız kendi atamasını kaldırabilir.
+      allow update: if isAcceptedDriver(loadId)
+        && request.resource.data.ownerId == resource.data.ownerId
+        && (
+          (isLiveLoad(loadId) && request.resource.data.status == "Aktif")
+          || (!isLiveLoad(loadId) && request.resource.data.status == resource.data.status)
+        )
+        && !("acceptedBidderId" in request.resource.data)
+        && !("acceptedOfferId" in request.resource.data)
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(["acceptedBidderId", "acceptedOfferId", "status", "updatedAt"]);
+
+      allow delete: if isSignedIn()
+        && resource.data.ownerId == request.auth.uid;
+    }
+
+    // --------------------------------------------------
+    // KULLANICILAR
+    // --------------------------------------------------
+
+    match /users/{userId} {
+
+      // Kullanıcı yalnızca kendi kullanıcı belgesine erişebilir
+      allow read, write: if isSignedIn()
+        && request.auth.uid == userId;
+    }
+
+    // --------------------------------------------------
+    // TEKLİFLER
+    // --------------------------------------------------
+
+    match /offers/{offerId} {
+
+      // Yeni teklif oluşturma
+      allow create: if isSignedIn()
+
+        // Teklifi gönderen kullanıcı giriş yapan kullanıcı olmalı
+        && request.resource.data.bidderId == request.auth.uid
+
+        // Kullanıcı kendi ilanına teklif veremez
+        && request.resource.data.ownerId != request.auth.uid
+
+        // Zorunlu alanların kontrolü
+        && request.resource.data.loadId is string
+        && request.resource.data.amount is number
+        && request.resource.data.amount > 0
+        && request.resource.data.status == "Bekliyor"
+
+        // Belge kimliği loadId_bidderId biçiminde olmalı
+        && offerId
+          == request.resource.data.loadId
+          + "_"
+          + request.auth.uid
+
+        // Teklif verilen ilan mevcut olmalı
+        && loadExists(request.resource.data.loadId)
+
+        // Teklifteki ownerId ilanın gerçek sahibi olmalı
+        && loadData(request.resource.data.loadId).ownerId
+          == request.resource.data.ownerId;
+
+      /*
+       * Tek bir teklif belgesini okuma.
+       */
+      allow get: if isSignedIn()
+        && (
+          !exists(
+            /databases/$(database)/documents/offers/$(offerId)
+          )
+          || resource.data.bidderId == request.auth.uid
+          || resource.data.ownerId == request.auth.uid
+        );
+
+      /*
+       * Teklif listesi sorguları.
+       */
+      allow list: if isSignedIn()
+        && (
+          resource.data.bidderId == request.auth.uid
+          || resource.data.ownerId == request.auth.uid
+        );
+
+      /*
+       * Sürücü veya nakliye firması teklifini güncelleyebilir.
+       */
+      allow update: if isSignedIn()
+        && resource.data.bidderId == request.auth.uid
+        && resource.data.status in [
+          "Bekliyor",
+          "Reddedildi"
+        ]
+        && request.resource.data.bidderId
+          == resource.data.bidderId
+        && request.resource.data.ownerId
+          == resource.data.ownerId
+        && request.resource.data.loadId
+          == resource.data.loadId
+        && request.resource.data.amount is number
+        && request.resource.data.amount > 0
+        && request.resource.data.status == "Bekliyor"
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(["amount", "description", "status", "loadTitle", "route", "updatedAt", "createdAt"]);
+
+      /*
+       * İlan sahibi teklifi kabul veya reddedebilir.
+       */
+      allow update: if isSignedIn()
+        && resource.data.ownerId == request.auth.uid
+        && resource.data.status == "Bekliyor"
+        && request.resource.data.bidderId
+          == resource.data.bidderId
+        && request.resource.data.ownerId
+          == resource.data.ownerId
+        && request.resource.data.loadId
+          == resource.data.loadId
+        && request.resource.data.status in [
+          "Kabul Edildi",
+          "Reddedildi"
+        ]
+        && request.resource.data
+          .diff(resource.data)
+          .affectedKeys()
+          .hasOnly([
+            "status",
+            "updatedAt"
+          ]);
+
+      /*
+       * Bekleyen veya reddedilen teklif silinebilir.
+       */
+      allow delete: if isSignedIn()
+        && (
+          resource.data.ownerId == request.auth.uid
+          || (
+            resource.data.bidderId == request.auth.uid
+            && (
+              resource.data.status in ["Bekliyor", "Reddedildi"]
+              || (
+                resource.data.status == "Kabul Edildi"
+                && loadExists(resource.data.loadId)
+                && !("acceptedBidderId" in loadData(resource.data.loadId))
+              )
+            )
+          )
+        );
+    }
+
+    // --------------------------------------------------
+    // BİLDİRİMLER
+    // --------------------------------------------------
+
+    match /notifications/{notificationId} {
+
+      /*
+       * Bildirimi yalnızca işlemle ilgili kullanıcı
+       * oluşturabilir.
+       */
+      allow create: if isSignedIn()
+
+        && request.resource.data.senderId
+          == request.auth.uid
+
+        && request.resource.data.recipientId
+          is string
+
+        && (request.resource.data.offerId is string
+          || request.resource.data.offerId == null)
+
+        && request.resource.data.loadId
+          is string
+
+        && request.resource.data.title
+          is string
+
+        && request.resource.data.body
+          is string
+
+        && request.resource.data.delivered
+          == false
+
+        && request.resource.data.read
+          == false
+
+        && request.resource.data.type in [
+          "new_offer",
+          "offer_accepted",
+          "offer_rejected",
+          "pickup_passed"
+        ]
+
+        && (
+          (request.resource.data.offerId is string
+            && notificationMatchesOffer(request.resource.data))
+          || notificationMatchesPickup(request.resource.data)
+        );
+
+      /*
+       * Bildirimi yalnızca bildirimin gönderildiği
+       * kullanıcı okuyabilir.
+       */
+      allow get, list: if isSignedIn()
+        && resource.data.recipientId
+          == request.auth.uid;
+
+      /*
+       * Alıcı yalnızca teslim edildi ve okundu
+       * alanlarını değiştirebilir.
+       */
+      allow update: if isSignedIn()
+
+        && resource.data.recipientId
+          == request.auth.uid
+
+        && request.resource.data.recipientId
+          == resource.data.recipientId
+
+        && request.resource.data.senderId
+          == resource.data.senderId
+
+        && request.resource.data.offerId
+          == resource.data.offerId
+
+        && request.resource.data.loadId
+          == resource.data.loadId
+
+        && request.resource.data.type
+          == resource.data.type
+
+        && request.resource.data
+          .diff(resource.data)
+          .affectedKeys()
+          .hasOnly([
+            "delivered",
+            "deliveredAt",
+            "read",
+            "readAt"
+          ]);
+
+      // Bildirimler uygulamadan silinemez
+      allow delete: if false;
+    }
+
+    // --------------------------------------------------
+    // AKTİF TAŞIMA VE SON KONUM
+    // --------------------------------------------------
+
+    match /active_transports/{loadId} {
+
+      /*
+       * Konumu yalnızca ilan sahibi ve kabul edilen
+       * taşıyıcı okuyabilir.
+       */
+      allow read: if isLiveLoad(loadId)
+        && (isLoadOwner(loadId) || isAcceptedDriver(loadId));
+
+      /*
+       * İlk konum kaydını yalnızca kabul edilen
+       * taşıyıcı oluşturabilir.
+       */
+      allow create: if isAcceptedDriver(loadId)
+        && isLiveLoad(loadId)
+
+        && request.resource.data.driverId
+          == request.auth.uid
+
+        && request.resource.data.loadId
+          == loadId
+
+        && request.resource.data.latitude
+          is number
+
+        && request.resource.data.longitude
+          is number
+
+        && request.resource.data.accuracy
+          is number
+
+        && request.resource.data.speed
+          is number
+
+        && request.resource.data.trackingActive
+          is bool;
+
+      /*
+       * Son konumu yalnızca kabul edilen taşıyıcı
+       * güncelleyebilir.
+       */
+      allow update: if isAcceptedDriver(loadId)
+        && isLiveLoad(loadId)
+
+        // Sürücü kimliği değiştirilemez
+        && resource.data.driverId
+          == request.auth.uid
+
+        && request.resource.data.driverId
+          == resource.data.driverId
+
+        // İlan kimliği değiştirilemez
+        && request.resource.data.loadId
+          == resource.data.loadId
+
+        // Konum alanları geçerli olmalı
+        && request.resource.data.latitude
+          is number
+
+        && request.resource.data.longitude
+          is number
+
+        && request.resource.data.accuracy
+          is number
+
+        && request.resource.data.speed
+          is number
+
+        && request.resource.data.trackingActive
+          is bool;
+
+      // Taşıma kapandıktan sonra servis yalnız paylaşımı durdurabilir.
+      allow update: if isAcceptedDriver(loadId)
+        && !isLiveLoad(loadId)
+        && resource.data.driverId == request.auth.uid
+        && request.resource.data.trackingActive == false
+        && request.resource.data.diff(resource.data).affectedKeys()
+          .hasOnly(["trackingActive", "updatedAt", "driverId"]);
+
+      // Konum belgesi uygulamadan silinemez
+      allow delete: if false;
+
+      // ----------------------------------------------
+      // KONUM GEÇMİŞİ
+      // ----------------------------------------------
+
+      match /location_history/{locationId} {
+
+        /*
+         * Konum geçmişini yalnızca ilan sahibi ve
+         * kabul edilen taşıyıcı okuyabilir.
+         */
+        allow read: if isLiveLoad(loadId)
+          && (isLoadOwner(loadId) || isAcceptedDriver(loadId));
+
+        /*
+         * Geçmiş konum kaydını yalnızca kabul edilen
+         * taşıyıcı oluşturabilir.
+         */
+        allow create: if isAcceptedDriver(loadId)
+          && isLiveLoad(loadId)
+
+          && request.resource.data.latitude
+            is number
+
+          && request.resource.data.longitude
+            is number
+
+          && request.resource.data.accuracy
+            is number
+
+          && request.resource.data.speed
+            is number;
+
+        // Geçmiş kayıtları değiştirilemez veya silinemez
+        allow update, delete: if false;
+      }
+    }
+  }
+}

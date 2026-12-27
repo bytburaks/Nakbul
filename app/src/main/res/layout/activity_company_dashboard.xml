@@ -105,6 +105,7 @@
         app:layout_constraintEnd_toEndOf="parent">
 
         <LinearLayout
+            android:id="@+id/companyVehiclesStatCard"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
@@ -121,9 +122,10 @@
                 android:textSize="20sp"/>
 
             <TextView
+                android:id="@+id/tvCompanyVehicleCount"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="12"
+                android:text="—"
                 android:textColor="#0F2942"
                 android:textSize="25sp"
                 android:textStyle="bold"/>
@@ -131,12 +133,13 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Aktif Araçlar"
+                android:text="Kayıtlı Araçlar"
                 android:textColor="#68788C"
                 android:textSize="12sp"/>
         </LinearLayout>
 
         <LinearLayout
+            android:id="@+id/companyOffersStatCard"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
@@ -153,9 +156,10 @@
                 android:textSize="20sp"/>
 
             <TextView
+                android:id="@+id/tvCompanyOfferCount"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="8"
+                android:text="—"
                 android:textColor="#0F2942"
                 android:textSize="25sp"
                 android:textStyle="bold"/>
@@ -163,7 +167,7 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Gelen Teklifler"
+                android:text="Tekliflerim"
                 android:textColor="#0F2942"
                 android:textSize="12sp"/>
         </LinearLayout>
@@ -206,6 +210,7 @@
             android:padding="20dp">
 
             <LinearLayout
+                android:id="@+id/companyVehiclesCard"
                 android:layout_width="match_parent"
                 android:layout_height="65dp"
                 android:background="@drawable/bg_freight_card"
@@ -240,6 +245,7 @@
             </LinearLayout>
 
             <LinearLayout
+                android:id="@+id/companyDriversCard"
                 android:layout_width="match_parent"
                 android:layout_height="65dp"
                 android:layout_marginTop="12dp"

@@ -12,6 +12,7 @@ import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.google.firebase.firestore.DocumentSnapshot;
 import com.google.firebase.firestore.FirebaseFirestore;
 import com.google.firebase.firestore.ListenerRegistration;
+import com.google.firebase.auth.FirebaseAuth;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -30,7 +31,11 @@ public class CompanyDashboardActivity
 
     private FirebaseFirestore db;
     private ListenerRegistration freightListener;
+    private ListenerRegistration fleetListener;
+    private ListenerRegistration offersCountListener;
     private BottomNavigationView navigation;
+    private TextView vehicleCount;
+    private TextView offerCount;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -53,6 +58,13 @@ public class CompanyDashboardActivity
         rvCompanyLoads = findViewById(
                 R.id.rvCompanyLoads
         );
+        vehicleCount = findViewById(R.id.tvCompanyVehicleCount);
+        offerCount = findViewById(R.id.tvCompanyOfferCount);
+        findViewById(R.id.companyVehiclesCard).setOnClickListener(view -> openFleet(true));
+        findViewById(R.id.companyDriversCard).setOnClickListener(view -> openFleet(false));
+        findViewById(R.id.companyVehiclesStatCard).setOnClickListener(view -> openFleet(true));
+        findViewById(R.id.companyOffersStatCard).setOnClickListener(view ->
+                startActivity(new Intent(this, DriverOffersActivity.class)));
 
         db = FirebaseFirestore.getInstance();
 
@@ -93,6 +105,38 @@ public class CompanyDashboardActivity
     protected void onResume() {
         super.onResume();
         if (navigation != null) navigation.setSelectedItemId(R.id.company_nav_home);
+    }
+
+    private void openFleet(boolean vehicles) {
+        Intent intent = new Intent(this, CompanyFleetActivity.class);
+        intent.putExtra(CompanyFleetActivity.EXTRA_VEHICLES, vehicles);
+        startActivity(intent);
+    }
+
+    private void listenCompanyCounts() {
+        if (fleetListener != null) fleetListener.remove();
+        if (offersCountListener != null) offersCountListener.remove();
+        String uid = FirebaseAuth.getInstance().getUid();
+        if (uid == null) {
+            finish();
+            return;
+        }
+        fleetListener = db.collection("users").document(uid)
+                .addSnapshotListener((document, error) -> {
+                    if (error != null || document == null || !document.exists()) {
+                        vehicleCount.setText("—");
+                        return;
+                    }
+                    Object vehicles = document.get("vehicles");
+                    vehicleCount.setText(String.valueOf(vehicles instanceof java.util.List<?>
+                            ? ((java.util.List<?>) vehicles).size() : 0));
+                });
+        offersCountListener = db.collection("offers")
+                .whereEqualTo("bidderId", uid)
+                .addSnapshotListener((snapshot, error) -> {
+                    offerCount.setText(error != null || snapshot == null
+                            ? "—" : String.valueOf(snapshot.size()));
+                });
     }
 
     private void setupCompanyLoads() {
@@ -138,6 +182,7 @@ public class CompanyDashboardActivity
     protected void onStart() {
         super.onStart();
 
+        listenCompanyCounts();
         loadActiveFreights();
     }
 
@@ -331,6 +376,14 @@ public class CompanyDashboardActivity
         if (freightListener != null) {
             freightListener.remove();
             freightListener = null;
+        }
+        if (fleetListener != null) {
+            fleetListener.remove();
+            fleetListener = null;
+        }
+        if (offersCountListener != null) {
+            offersCountListener.remove();
+            offersCountListener = null;
         }
     }
 }

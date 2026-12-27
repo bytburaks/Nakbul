@@ -141,9 +141,14 @@ public class OwnerLoadsActivity extends AppCompatActivity {
     }
 
     private void deleteLoad(OwnerLoadItem item) {
+        boolean active = "Aktif".equalsIgnoreCase(item.getStatus());
+        boolean closed = "Tamamlandı".equalsIgnoreCase(item.getStatus())
+                || "İptal Edildi".equalsIgnoreCase(item.getStatus());
+        if (!active && !closed) return;
         Map<String, Object> values = new HashMap<>();
         values.put("deleted", true);
-        values.put("status", "Silindi");
+        // Kapanmış taşımanın durumunu koru; Firestore kuralı durum değişikliğine izin vermez.
+        if (active) values.put("status", "Silindi");
         values.put("deletedAt", FieldValue.serverTimestamp());
         values.put("updatedAt", FieldValue.serverTimestamp());
         db.collection("loads").document(item.getId()).update(values)

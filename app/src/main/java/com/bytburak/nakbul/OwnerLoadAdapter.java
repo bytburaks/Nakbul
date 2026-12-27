@@ -45,7 +45,9 @@ public class OwnerLoadAdapter extends RecyclerView.Adapter<OwnerLoadAdapter.Hold
         holder.carrier.setText(hasCarrier ? "Taşıyıcı atandı" : "Taşıyıcı bekleniyor");
         boolean active = "Aktif".equalsIgnoreCase(item.getStatus());
         holder.edit.setVisibility(active ? View.VISIBLE : View.GONE);
-        holder.delete.setVisibility(active ? View.VISIBLE : View.GONE);
+        boolean closed = "Tamamlandı".equalsIgnoreCase(item.getStatus())
+                || "İptal Edildi".equalsIgnoreCase(item.getStatus());
+        holder.delete.setVisibility(active || closed ? View.VISIBLE : View.GONE);
         boolean assigned = "Taşıyıcı Bulundu".equalsIgnoreCase(item.getStatus());
         holder.cancel.setVisibility(active ? View.VISIBLE : View.GONE);
         holder.complete.setVisibility(assigned ? View.VISIBLE : View.GONE);
